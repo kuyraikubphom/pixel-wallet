@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#24442c">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="กระเป๋าพิกเซล">
 <title>กระเป๋าพิกเซล</title>
@@ -118,6 +119,20 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .imgov img{width:100%;height:auto;display:block;box-shadow:6px 6px 0 0 #7fa66a}
 .imgov .acts{justify-content:center}
 .imgov .btn{background:#d6e4bc;color:#24442c}
+.pop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:70;width:min(350px,92vw);transform:translate(-50%,-160%);transition:transform .32s steps(6);background:var(--card);color:var(--ink);display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),8px 8px 0 0 var(--mid);cursor:pointer}
+.pop.show{transform:translate(-50%,0)}
+.pop .ic{width:64px;height:64px;background:var(--soft);display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--ink)}
+.pop .ic svg{width:44px;height:44px}
+.pop .t{font-family:"Press Start 2P";font-size:11px;color:var(--mid);letter-spacing:0}
+.pop .a{font-family:"Press Start 2P";font-size:17px;margin:6px 0 4px;white-space:nowrap}
+.pop .m{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .bar2{grid-column:1/-1;height:6px;background:var(--soft)}
+.pop .bar2 i{display:block;height:100%;width:100%;background:var(--mid);transform-origin:left}
+.pop.show .bar2 i{animation:drain 2.6s steps(13) forwards}
+.pop .st{position:absolute;width:6px;height:6px;background:var(--c2);animation:blink .5s steps(2) infinite}
+@keyframes drain{to{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{transition:none}.pop .st{animation:none}.pop.show .bar2 i{animation:none}}
 .rc .bar{display:block;text-align:center;font-family:"Press Start 2P";font-size:10px;letter-spacing:2px;color:#5f6f55;margin-top:10px}
 .track{height:12px;background:var(--soft);margin-top:4px}
 .fill{height:100%;background:var(--red)}
@@ -224,12 +239,14 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <div class="acts">
     <a class="btn" id="opensheet" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">เปิดใน Google Sheets</a>
     <button class="btn" id="reload">โหลดข้อมูลใหม่</button>
+    <button class="btn" id="notif">เปิดแจ้งเตือนบนโทรศัพท์</button>
   </div>
   <p class="note">ถ้าแก้ข้อมูลในชีตโดยตรง ให้กด "โหลดข้อมูลใหม่" ก่อนบันทึกในแอป</p>
   <div id="keybox" hidden style="margin-top:12px"><label for="keyin">รหัสแอป</label><input class="in" id="keyin" autocomplete="off" placeholder="วางรหัสแอปที่นี่"><div class="acts"><button class="btn" id="keyok">ใช้รหัสนี้</button></div></div>
 </section>
 </div>
 <div id="toast" role="status"></div>
+<div class="pop" id="pop" role="status" aria-live="polite"></div>
 
 <script>
 {
@@ -304,7 +321,7 @@ function payload(){
 }
 async function push(){
   timer=null;if(busy){again=true;return}busy=true;status('กำลังบันทึกลงชีต…');
-  try{await gs('saveAll',payload());status('บันทึกลงชีตแล้ว '+tx.length+' รายการ')}
+  try{await gs('saveAll',payload());status('บันทึกลงชีตแล้ว '+tx.length+' รายการ');if(lastMsg){sysNotify(lastMsg);lastMsg=null}}
   catch(e){status('บันทึกไม่สำเร็จ: '+(e&&e.message||e)+' ลองบันทึกอีกครั้ง')}
   busy=false;if(again){again=false;push()}
 }
@@ -379,8 +396,8 @@ $('save').onclick=()=>{
   if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}
   const dv=fromDMY($('dtxt').value);if(!dv){toast('วันที่ต้องเป็น วว/ดด/ปปปป');$('dtxt').focus();return}
   const rec={t:type,c:cat,a,d:dv,n:$('memo').value.trim()};
-  if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);toast('แก้ไขแล้ว')}
-  else{tx.push({id:Date.now(),...rec});toast('บันทึกแล้ว')}
+  if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);popSaved(rec,'แก้ไขแล้ว!')}
+  else{tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!')}
   const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);
   resetForm();render();persist();
 };
@@ -391,7 +408,7 @@ const toggle=id=>{openId=openId==id?null:id;render();if(openId){const i=$('ia'+i
 $('list').onclick=e=>{const b=e.target.closest('[data-act]');
   if(b){const box=b.closest('.ie'),id=+box.dataset.for,x=tx.find(x=>x.id==id);if(!x)return;const act=b.dataset.act;
     if(act=='save'){const a=parseFloat($('ia'+id).value.replace(/,/g,''));if(!(a>0)){toast('ใส่ราคาให้ถูกก่อนนะ');return}
-      x.a=a;x.n=$('in'+id).value.trim();openId=null;render();persist();toast('แก้ไขแล้ว')}
+      x.a=a;x.n=$('in'+id).value.trim();openId=null;render();persist();popSaved(x,'แก้ไขแล้ว!')}
     else if(act=='full'){openId=null;render();openEdit(id)}
     else if(act=='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='แตะอีกครั้งเพื่อลบ';return}
       tx=tx.filter(x=>x.id!=id);openId=null;render();persist();toast('ลบแล้ว')}
@@ -470,6 +487,32 @@ $('sok').onclick=()=>{const v=parseFloat($('sin2').value.replace(/,/g,''));if(is
 $('sin2').onkeydown=e=>{if(e.key=='Enter')$('sok').click()};
 $('sauto').onclick=()=>{delete starts[curKey()];$('sedit').hidden=true;render();persist();toast('ใช้ยอดยกมาจากเดือนก่อน')};
 $('reload').onclick=load;
+let lastMsg=null,popT=null;
+function popSaved(r,title){
+  const sign=r.t=='in'?'+':'-',name=catName(r.t,r.c);
+  const stars=[[8,-10],[300,-8],[-10,60],[330,70]].map(([x,y],i)=>`<span class="st" style="left:${x}px;top:${y}px;animation-delay:${i*.12}s"></span>`).join('');
+  $('pop').innerHTML=`${stars}<div class="ic">${sprite(r.c)}</div><div><div class="t">${title}</div><div class="a ${r.t=='ex'?'minus':'plus'}">${sign}${fmt(r.a)}</div><div class="m">${name}${r.n?' · '+esc(r.n):''}</div></div><div class="bar2"><i></i></div>`;
+  const p=$('pop');p.classList.remove('show');void p.offsetWidth;p.classList.add('show');
+  clearTimeout(popT);popT=setTimeout(()=>p.classList.remove('show'),2700);
+  lastMsg=(title.replace('!',''))+': '+name+' '+sign+Math.round(r.a).toLocaleString('th-TH')+' บาท'+(r.n?' ('+r.n+')':'');
+}
+$('pop').onclick=()=>$('pop').classList.remove('show');
+const notifOn=()=>{try{return localStorage.getItem('pw-notif')=='1'}catch(e){return false}};
+async function sysNotify(msg){
+  if(!notifOn()||!('Notification' in window)||Notification.permission!='granted'||!('serviceWorker' in navigator))return;
+  try{const reg=await navigator.serviceWorker.ready;reg.showNotification('กระเป๋าพิกเซล',{body:'✅ '+msg,icon:'icon-192.png',badge:'icon-192.png',tag:'pw-save'})}catch(e){}
+}
+const notifLabel=()=>{$('notif').textContent=notifOn()&&window.Notification&&Notification.permission=='granted'?'ปิดแจ้งเตือนบนโทรศัพท์':'เปิดแจ้งเตือนบนโทรศัพท์'};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+$('notif').onclick=async()=>{
+  if(!('Notification' in window)||!('serviceWorker' in navigator)){toast('ต้องเปิดจากไอคอนบนหน้าจอโฮมก่อน');return}
+  if(notifOn()&&Notification.permission=='granted'){try{localStorage.setItem('pw-notif','0')}catch(e){}notifLabel();toast('ปิดแจ้งเตือนแล้ว');return}
+  const p=await Notification.requestPermission();
+  if(p=='granted'){try{localStorage.setItem('pw-notif','1')}catch(e){}toast('เปิดแจ้งเตือนแล้ว');sysNotify('ทดสอบแจ้งเตือน พร้อมใช้งาน')}
+  else toast('ยังไม่ได้อนุญาตการแจ้งเตือน');
+  notifLabel();
+};
+notifLabel();
 $('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^&#]+)/);if(m)v=decodeURIComponent(m[1]);if(!v)return;K=v;try{localStorage.setItem('pw-k',K)}catch(e){}$('keybox').hidden=true;load()};
 resetForm();renderCats();render();load();
 }
