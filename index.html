@@ -209,7 +209,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 
 <section class="px">
   <h2>ใบเสร็จรายวัน</h2>
-  <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 00:00 ของวันถัดไป</p>
+  <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
   <div class="rcpts" id="rcpts"></div>
 </section>
 
@@ -303,7 +303,7 @@ function payload(){
   return JSON.stringify({rows,starts:sr});
 }
 async function push(){
-  if(busy){again=true;return}busy=true;status('กำลังบันทึกลงชีต…');
+  timer=null;if(busy){again=true;return}busy=true;status('กำลังบันทึกลงชีต…');
   try{await gs('saveAll',payload());status('บันทึกลงชีตแล้ว '+tx.length+' รายการ')}
   catch(e){status('บันทึกไม่สำเร็จ: '+(e&&e.message||e)+' ลองบันทึกอีกครั้ง')}
   busy=false;if(again){again=false;push()}
@@ -312,7 +312,8 @@ function persist(){if(!loaded){toast('รอโหลดข้อมูลก่
 
 function renderReceipts(){
   const today=iso(new Date()),k=curKey();
-  const days=[...new Set(tx.filter(x=>mkey(x.d)==k&&x.d<today).map(x=>x.d))].sort().reverse();
+  const nw=new Date(),late=nw.getHours()==23&&nw.getMinutes()>=59;
+  const days=[...new Set(tx.filter(x=>mkey(x.d)==k&&(x.d<today||(late&&x.d==today))).map(x=>x.d))].sort().reverse();
   if(!days.length){$('rcpts').innerHTML='<p class="empty">ยังไม่มีใบเสร็จในเดือนนี้</p>';return}
   const line=(icon,label,val,cls='')=>`<div class="rl ${cls}">${icon||''}<span>${label}</span><span class="lead"></span><span class="v">${val}</span></div>`;
   $('rcpts').innerHTML=days.map(d=>{const xs=tx.filter(x=>x.d==d);
@@ -454,7 +455,8 @@ $('rcpts').onclick=async e=>{const j=e.target.closest('[data-rj]');
       if(!shared)showJpeg(d,url)}catch(err){toast('สร้างรูปไม่สำเร็จ')}
     j.disabled=false;j.textContent='ดาวน์โหลด JPEG';return}
   const b=e.target.closest('[data-rt]');if(!b)return;const d=b.dataset.rt;openR.has(d)?openR.delete(d):openR.add(d);renderReceipts()};
-{const tick=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);setTimeout(()=>{render();tick()},m-n)};tick()}
+{const tick=()=>{const n=new Date();let m=new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,2);if(m<=n)m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);setTimeout(()=>{render();tick()},m-n)};tick()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&!busy&&!timer)load()});
 $('dtxt').oninput=e=>{const el=e.target;let v=el.value.replace(/[^0-9]/g,'').slice(0,8);if(e.inputType&&e.inputType.startsWith('delete')){return}
   el.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v;const i=fromDMY(el.value);if(i)$('date').value=i};
 $('date').onpointerdown=$('date').onfocus=()=>{const i=fromDMY($('dtxt').value);if(i&&$('date').value!=i)$('date').value=i};
