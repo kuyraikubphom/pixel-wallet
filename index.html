@@ -240,6 +240,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
     <a class="btn" id="opensheet" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">เปิดใน Google Sheets</a>
     <button class="btn" id="reload">โหลดข้อมูลใหม่</button>
     <button class="btn" id="notif">เปิดแจ้งเตือนบนโทรศัพท์</button>
+    <button class="btn" id="ptest">ทดสอบแจ้งเตือนใบเสร็จ</button>
   </div>
   <p class="note">ถ้าแก้ข้อมูลในชีตโดยตรง ให้กด "โหลดข้อมูลใหม่" ก่อนบันทึกในแอป</p>
   <div id="keybox" hidden style="margin-top:12px"><label for="keyin">รหัสแอป</label><input class="in" id="keyin" autocomplete="off" placeholder="วางรหัสแอปที่นี่"><div class="acts"><button class="btn" id="keyok">ใช้รหัสนี้</button></div></div>
@@ -309,7 +310,8 @@ async function load(){
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
   try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.url)$('opensheet').href=r.url;loaded=true;
-    status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render()}
+    status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
+    if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}}
   catch(e){status('โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message||e)+' ลองกด "โหลดข้อมูลใหม่"');if(/รหัส/.test(e&&e.message))$('keybox').hidden=false}
   $('save').disabled=false;
 }
@@ -459,6 +461,21 @@ async function receiptJpeg(d){
   y+=92;g.textAlign='center';g.font='400 18px '+TH;g.fillStyle=MUTE;g.fillText('ขอบคุณที่จดทุกบาท',W/2,y);
   return c.toDataURL('image/jpeg',0.92);
 }
+let pendingR=null;
+{const q=new URLSearchParams(location.search),r=q.get('receipt');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(r||'')){pendingR=r;q.delete('receipt');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
+async function openReceipt(d){
+  let url;try{url=await receiptJpeg(d)}catch(e){toast('สร้างใบเสร็จไม่สำเร็จ');return}
+  let file=null;try{file=new File([await (await fetch(url)).blob()],'ใบเสร็จ-'+d+'.jpg',{type:'image/jpeg'});if(!(navigator.canShare&&navigator.canShare({files:[file]})))file=null}catch(e){file=null}
+  document.querySelectorAll('.imgov').forEach(o=>o.remove());
+  const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');
+  ov.innerHTML=`<div class="box"><h2 style="margin:0">ใบเสร็จ ${toDMY(d)}</h2><img alt="ใบเสร็จ ${toDMY(d)}" src="${url}">`+
+    (file?`<button class="btn go" data-save>บันทึกลงอัลบั้ม</button><p style="margin:0;font-size:14px">กดแล้วเลือก "บันทึกภาพ"</p>`:`<p style="margin:0;font-size:15px">แตะค้างที่รูป แล้วเลือก "บันทึกลงในรูปภาพ"</p>`)+
+    `<div class="acts"><button class="btn" data-close>ปิด</button></div></div>`;
+  ov.onclick=async e=>{if(e.target==ov||e.target.closest('[data-close]')){ov.remove();return}
+    if(e.target.closest('[data-save]')&&file){try{await navigator.share({files:[file]})}catch(err){}}};
+  document.body.appendChild(ov);
+}
 function showJpeg(d,url){
   const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');
   ov.innerHTML=`<div class="box"><img alt="ใบเสร็จ ${toDMY(d)}" src="${url}"><p style="margin:0;font-size:15px">บนมือถือ: แตะค้างที่รูป แล้วเลือก "บันทึกลงในรูปภาพ"</p><div class="acts"><a class="btn" download="ใบเสร็จ-${d}.jpg" href="${url}" style="text-decoration:none;display:inline-flex;align-items:center">ดาวน์โหลด</a><button class="btn" data-close>ปิด</button></div></div>`;
@@ -503,12 +520,36 @@ async function sysNotify(msg){
   try{const reg=await navigator.serviceWorker.ready;reg.showNotification('กระเป๋าพิกเซล',{body:'✅ '+msg,icon:'icon-192.png',badge:'icon-192.png',tag:'pw-save'})}catch(e){}
 }
 const notifLabel=()=>{$('notif').textContent=notifOn()&&window.Notification&&Notification.permission=='granted'?'ปิดแจ้งเตือนบนโทรศัพท์':'เปิดแจ้งเตือนบนโทรศัพท์'};
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data&&e.data.receipt;if(!d)return;
+    if(!busy&&!timer&&K){pendingR=d;load()}else openReceipt(d)})}
+const VAPID='BP_IsliZUauX7RvrhDh_yOGhjm0yTYwfneg-NxJItr-owXXEKYzVRISfS29UHkrrtew2PkfNXZOq7YEPgexTDBE';
+const u8=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');b+='==='.slice((b.length+3)%4);return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
+async function ensurePush(force){
+  if(!K||!notifOn()||!('Notification' in window)||Notification.permission!='granted'||!('serviceWorker' in navigator))return false;
+  try{const reg=await navigator.serviceWorker.ready;if(!reg.pushManager)return false;
+    let s=await reg.pushManager.getSubscription();
+    if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    const day=iso(new Date());let same=false;try{same=localStorage.getItem('pw-sub')==s.endpoint+'|'+day}catch(e){}
+    if(same&&!force)return true;
+    const r=await (await fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'sub',sub:{endpoint:s.endpoint}})})).json();
+    if(r.ok){try{localStorage.setItem('pw-sub',s.endpoint+'|'+day)}catch(e){}}
+    return !!r.ok}catch(e){return false}
+}
+$('ptest').onclick=async()=>{
+  if(!notifOn()||!window.Notification||Notification.permission!='granted'){toast('กด "เปิดแจ้งเตือนบนโทรศัพท์" ก่อน');return}
+  $('ptest').disabled=true;
+  try{if(!await ensurePush(true)){toast('เครื่องนี้ยังรับแจ้งเตือนไม่ได้ ต้องเปิดจากไอคอนบนหน้าจอโฮม');return}
+    const r=await (await fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'testpush'})})).json();
+    toast(r.ok&&r.sent?'ส่งแจ้งเตือนทดสอบแล้ว รอสักครู่':'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  catch(e){toast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  finally{$('ptest').disabled=false}
+};
 $('notif').onclick=async()=>{
   if(!('Notification' in window)||!('serviceWorker' in navigator)){toast('ต้องเปิดจากไอคอนบนหน้าจอโฮมก่อน');return}
   if(notifOn()&&Notification.permission=='granted'){try{localStorage.setItem('pw-notif','0')}catch(e){}notifLabel();toast('ปิดแจ้งเตือนแล้ว');return}
   const p=await Notification.requestPermission();
-  if(p=='granted'){try{localStorage.setItem('pw-notif','1')}catch(e){}toast('เปิดแจ้งเตือนแล้ว');sysNotify('ทดสอบแจ้งเตือน พร้อมใช้งาน')}
+  if(p=='granted'){try{localStorage.setItem('pw-notif','1')}catch(e){}toast('เปิดแจ้งเตือนแล้ว');sysNotify('ทดสอบแจ้งเตือน พร้อมใช้งาน');ensurePush(true)}
   else toast('ยังไม่ได้อนุญาตการแจ้งเตือน');
   notifLabel();
 };
