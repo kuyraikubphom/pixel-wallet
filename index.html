@@ -149,6 +149,15 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .ie .ia{font-family:"Press Start 2P";font-size:14px}
 .ie .acts{grid-column:1/-1;margin-top:4px}
 .minus{color:var(--red)}.plus{color:var(--mid)}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0}
+.fold>summary::after{content:"+";font-family:"Press Start 2P";font-size:14px;color:var(--mid)}
+.fold[open]>summary::after{content:"-"}
+.fold[open]>summary{margin-bottom:12px}
+.rnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+.rnav .pix{font-size:11px}
+.rnav .btn[disabled]{opacity:.35}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -206,32 +215,32 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 </section>
 
 <section class="px">
-  <h2>สรุปตามหมวดหมู่</h2>
+  <h2>ใบเสร็จรายวัน</h2>
+  <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
+  <div class="rcpts" id="rcpts"></div>
+</section>
+
+<details class="px fold" data-fold="cats">
+  <summary><h2>สรุปตามหมวดหมู่</h2></summary>
   <div class="tabs" style="margin-bottom:12px">
     <button class="btn on ex" id="sex">รายจ่าย</button>
     <button class="btn" id="sin">รายรับ</button>
   </div>
   <div class="donut" id="donutbox"><svg id="donut" viewBox="0 0 40 40" shape-rendering="crispEdges" role="img" aria-label="สัดส่วนตามหมวดหมู่"></svg><div class="dc"><b id="dpct"></b><span id="dlab"></span></div></div>
   <div class="bars" id="bars"></div>
-</section>
+</details>
 
-<section class="px">
-  <h2>รายรับรายจ่าย 6 เดือนล่าสุด</h2>
+<details class="px fold" data-fold="trend">
+  <summary><h2>รายรับรายจ่าย 6 เดือนล่าสุด</h2></summary>
   <div class="mchart" id="mchart"></div>
   <div class="mlab" id="mlab"></div>
   <div class="legend"><span><i class="sw" style="background:var(--mid)"></i>รายรับ</span><span><i class="sw" style="background:var(--red)"></i>รายจ่าย</span></div>
-</section>
+</details>
 
-<section class="px">
-  <h2>ใบเสร็จรายวัน</h2>
-  <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
-  <div class="rcpts" id="rcpts"></div>
-</section>
-
-<section class="px">
-  <h2>รายการทั้งหมด</h2>
+<details class="px fold" data-fold="list">
+  <summary><h2>รายการทั้งหมด</h2></summary>
   <div id="list"></div>
-</section>
+</details>
 
 <section class="px">
   <h2>Google Sheets</h2>
@@ -282,7 +291,7 @@ const MTH=['มกราคม','กุมภาพันธ์','มีนา�
 let tx=[],starts={},loaded=false,busy=false,again=false;
 let view=new Date();view.setDate(1);
 let type='ex',cat='food',editing=null,sumT='ex',openId=null;
-const openR=new Set();
+const openR=new Set();let rDay=null;
 let timer=null;
 const sample=false;
 
@@ -334,8 +343,10 @@ function renderReceipts(){
   const nw=new Date(),late=nw.getHours()==23&&nw.getMinutes()>=59;
   const days=[...new Set(tx.filter(x=>mkey(x.d)==k&&(x.d<today||(late&&x.d==today))).map(x=>x.d))].sort().reverse();
   if(!days.length){$('rcpts').innerHTML='<p class="empty">ยังไม่มีใบเสร็จในเดือนนี้</p>';return}
+  const cur=rDay&&days.includes(rDay)?rDay:days[0],ci=days.indexOf(cur);
   const line=(icon,label,val,cls='')=>`<div class="rl ${cls}">${icon||''}<span>${label}</span><span class="lead"></span><span class="v">${val}</span></div>`;
-  $('rcpts').innerHTML=days.map(d=>{const xs=tx.filter(x=>x.d==d);
+  const nav=`<div class="rnav"><button class="btn" data-rn="${days[ci+1]||''}" ${days[ci+1]?'':'disabled'} aria-label="ใบเสร็จวันก่อน">&lt; วันก่อน</button><span class="pix">${toDMY(cur)}</span><button class="btn" data-rn="${ci>0?days[ci-1]:''}" ${ci>0?'':'disabled'} aria-label="ใบเสร็จวันถัดไป">วันถัดไป &gt;</button></div>`;
+  $('rcpts').innerHTML=nav+[cur].map(d=>{const xs=tx.filter(x=>x.d==d);
     const I=xs.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),O=xs.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0);
     const grp=t=>{const m={};xs.filter(x=>x.t==t).forEach(x=>m[x.c]=(m[x.c]||0)+x.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
     const ex=grp('ex'),inc=grp('in'),open=openR.has(d),dt=new Date(d+'T00:00');
@@ -488,6 +499,7 @@ $('rcpts').onclick=async e=>{const j=e.target.closest('[data-rj]');
         if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});shared=true}}catch(err){}
       if(!shared)showJpeg(d,url)}catch(err){toast('สร้างรูปไม่สำเร็จ')}
     j.disabled=false;j.textContent='ดาวน์โหลด JPEG';return}
+  const n=e.target.closest('[data-rn]');if(n){if(n.dataset.rn){rDay=n.dataset.rn;openR.clear();renderReceipts()}return}
   const b=e.target.closest('[data-rt]');if(!b)return;const d=b.dataset.rt;openR.has(d)?openR.delete(d):openR.add(d);renderReceipts()};
 {const tick=()=>{const n=new Date();let m=new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,2);if(m<=n)m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);setTimeout(()=>{render();tick()},m-n)};tick()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&!busy&&!timer)load()});
@@ -555,6 +567,9 @@ $('notif').onclick=async()=>{
 };
 notifLabel();
 $('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^&#]+)/);if(m)v=decodeURIComponent(m[1]);if(!v)return;K=v;try{localStorage.setItem('pw-k',K)}catch(e){}$('keybox').hidden=true;load()};
+document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fold;
+  try{f.open=localStorage.getItem(key)=='1'}catch(e){}
+  f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 resetForm();renderCats();render();load();
 }
 </script>
