@@ -185,7 +185,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <small>คงเหลือเดือนนี้</small>
   <div class="big pix" id="balance">฿0</div>
   <div class="start">เงินตั้งต้น <b class="pix" id="startv" style="font-size:13px">฿0</b> <span id="startsrc" style="opacity:.8;font-size:13px"></span><button class="btn" id="sbtn">แก้</button></div>
-  <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ใช้ยอดยกมา">ยกมา</button></div>
+  <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ตั้งเงินตั้งต้นเดือนนี้เป็น 0">ตั้งเป็น 0</button></div>
   <div class="meter" id="meter" title="ใช้ไปแล้ว"><div id="meterf" style="width:0"></div></div>
   <div class="io">
     <div>รายรับ<b id="tin">0</b></div>
@@ -301,8 +301,8 @@ const curKey=()=>iso(view).slice(0,7);
 const nextM=k=>{let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
 const net=k=>tx.reduce((s,x)=>mkey(x.d)==k?s+(x.t=='in'?x.a:-x.a):s,0);
 const firstKey=()=>[...tx.map(x=>mkey(x.d)),...Object.keys(starts)].sort()[0];
-function startOf(k){const f=firstKey();if(!f||k<f)return [starts[k]??0,starts[k]!=null];let c=0;
-  for(let m=f;;m=nextM(m)){const st=starts[m]??c;if(m>=k)return [st,starts[m]!=null];c=st+net(m)}}
+// เงินตั้งต้นของแต่ละเดือน: ใช้ค่าที่ตั้งเองถ้ามี ไม่งั้นเริ่มที่ 0 (ไม่ยกยอดจากเดือนก่อน)
+function startOf(k){return [starts[k]??0,starts[k]!=null]}
 
 const API='https://script.google.com/macros/s/AKfycbwISvSTUG0aaauU1jJQdqJP0CgemvJuakX37W7-db3cu98c-VNn3MYSdRt9wQUYekeB/exec';
 let K='';try{K=new URLSearchParams(location.search).get('k')||localStorage.getItem('pw-k')||''}catch(e){}
@@ -326,7 +326,7 @@ async function load(){
 }
 function payload(){
   const sr=[];const f=firstKey(),last=[iso(new Date()).slice(0,7),curKey()].sort()[1];
-  if(f)for(let m=f;m<=last;m=nextM(m)){const[v,own]=startOf(m);sr.push([+m.replace('-',''),v,own?'ตั้งเอง':'ยกมา'])}
+  if(f)for(let m=f;m<=last;m=nextM(m)){const[v,own]=startOf(m);sr.push([+m.replace('-',''),v,own?'ตั้งเอง':'เริ่มที่ 0'])}
   const rows=[...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id).map(x=>[x.d,x.t=='ex'?'รายจ่าย':'รายรับ',catName(x.t,x.c),x.a,x.n||'',String(x.id)]);
   return JSON.stringify({rows,starts:sr});
 }
@@ -370,7 +370,7 @@ function render(){
   const I=mt.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),O=mt.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0);
   const[S,own]=startOf(curKey()),B=S+I-O,pool=S+I;
   $('balance').textContent=(B<0?'-':'')+fmt(Math.abs(B));$('startv').textContent=(S<0?'-':'')+fmt(Math.abs(S));
-  $('startsrc').textContent=own?'':(S?'(ยกมาจากเดือนก่อน)':'');
+  $('startsrc').textContent=own?'':'(เดือนใหม่เริ่มที่ 0)';
   const used=pool>0?Math.min(100,O/pool*100):(O>0?100:0);$('meterf').style.width=used+'%';$('meter').classList.toggle('low',used>=80);
   $('meter').title='ใช้ไปแล้ว '+Math.round(used)+'%';$('tin').textContent=fmt(I);$('tout').textContent=fmt(O);
   const by={};mt.filter(x=>x.t==sumT).forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
@@ -514,7 +514,7 @@ $('sbtn').onclick=()=>{const e=$('sedit');e.hidden=!e.hidden;if(!e.hidden){$('si
 $('sok').onclick=()=>{const v=parseFloat($('sin2').value.replace(/,/g,''));if(isNaN(v)){toast('ใส่ตัวเลขก่อนนะ');return}
   starts[curKey()]=v;$('sedit').hidden=true;render();persist();toast('ตั้งเงินตั้งต้นแล้ว')};
 $('sin2').onkeydown=e=>{if(e.key=='Enter')$('sok').click()};
-$('sauto').onclick=()=>{delete starts[curKey()];$('sedit').hidden=true;render();persist();toast('ใช้ยอดยกมาจากเดือนก่อน')};
+$('sauto').onclick=()=>{delete starts[curKey()];$('sedit').hidden=true;render();persist();toast('เงินตั้งต้นเดือนนี้เป็น 0')};
 $('reload').onclick=load;
 let lastMsg=null,popT=null;
 function popSaved(r,title){
