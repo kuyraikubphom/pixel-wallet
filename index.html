@@ -517,7 +517,9 @@ $('sin2').onkeydown=e=>{if(e.key=='Enter')$('sok').click()};
 $('sauto').onclick=()=>{delete starts[curKey()];$('sedit').hidden=true;render();persist();toast('เงินตั้งต้นเดือนนี้เป็น 0')};
 $('reload').onclick=load;
 let lastMsg=null,popT=null;
+const sfxIn=new Audio('sfx-income.mp3');sfxIn.preload='auto';
 function popSaved(r,title){
+  if(r.t=='in'&&title.startsWith('บันทึก')){try{sfxIn.currentTime=0;const p=sfxIn.play();if(p)p.catch(()=>{})}catch(e){}}
   const sign=r.t=='in'?'+':'-',name=catName(r.t,r.c);
   const stars=[[8,-10],[300,-8],[-10,60],[330,70]].map(([x,y],i)=>`<span class="st" style="left:${x}px;top:${y}px;animation-delay:${i*.12}s"></span>`).join('');
   $('pop').innerHTML=`${stars}<div class="ic">${sprite(r.c)}</div><div><div class="t">${title}</div><div class="a ${r.t=='ex'?'minus':'plus'}">${sign}${fmt(r.a)}</div><div class="m">${name}${r.n?' · '+esc(r.n):''}</div></div><div class="bar2"><i></i></div>`;
