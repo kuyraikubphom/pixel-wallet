@@ -485,7 +485,7 @@ async function openReceipt(d){
     `<div class="acts"><button class="btn" data-close>ปิด</button></div></div>`;
   ov.onclick=async e=>{if(e.target==ov||e.target.closest('[data-close]')){ov.remove();return}
     if(e.target.closest('[data-save]')&&file){try{await navigator.share({files:[file]})}catch(err){}}};
-  document.body.appendChild(ov);
+  document.body.appendChild(ov);playSfx(sfxNote);
 }
 function showJpeg(d,url){
   const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');
@@ -517,10 +517,11 @@ $('sin2').onkeydown=e=>{if(e.key=='Enter')$('sok').click()};
 $('sauto').onclick=()=>{delete starts[curKey()];$('sedit').hidden=true;render();persist();toast('เงินตั้งต้นเดือนนี้เป็น 0')};
 $('reload').onclick=load;
 let lastMsg=null,popT=null;
-const sfxIn=new Audio('sfx-income-2.mp3'),sfxEx=new Audio('sfx-expense.mp3');sfxIn.preload=sfxEx.preload='auto';
+const sfxIn=new Audio('sfx-income-2.mp3'),sfxEx=new Audio('sfx-expense.mp3'),sfxNote=new Audio('sfx-notify.mp3');sfxIn.preload=sfxEx.preload=sfxNote.preload='auto';
+const playSfx=a=>{[sfxIn,sfxEx,sfxNote].forEach(x=>{if(x!==a)x.pause()});try{a.currentTime=0;const p=a.play();if(p)p.catch(()=>{})}catch(e){}};
 function popSaved(r,title){
   // เสียงตอนบันทึกรายการใหม่: รายรับกับรายจ่ายใช้คนละเสียง
-  if(title.startsWith('บันทึก')){const a=r.t=='in'?sfxIn:sfxEx,o=r.t=='in'?sfxEx:sfxIn;try{o.pause();a.currentTime=0;const p=a.play();if(p)p.catch(()=>{})}catch(e){}}
+  playSfx(title.startsWith('บันทึก')?(r.t=='in'?sfxIn:sfxEx):sfxNote);
   const sign=r.t=='in'?'+':'-',name=catName(r.t,r.c);
   const stars=[[8,-10],[300,-8],[-10,60],[330,70]].map(([x,y],i)=>`<span class="st" style="left:${x}px;top:${y}px;animation-delay:${i*.12}s"></span>`).join('');
   $('pop').innerHTML=`${stars}<div class="ic">${sprite(r.c)}</div><div><div class="t">${title}</div><div class="a ${r.t=='ex'?'minus':'plus'}">${sign}${fmt(r.a)}</div><div class="m">${name}${r.n?' · '+esc(r.n):''}</div></div><div class="bar2"><i></i></div>`;
