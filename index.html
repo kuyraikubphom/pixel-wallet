@@ -295,7 +295,7 @@ const openR=new Set();let rDay=null;
 let timer=null;
 const sample=false;
 
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)};
+const toast=(m,ms=1600)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)};
 const mkey=d=>d.slice(0,7);
 const curKey=()=>iso(view).slice(0,7);
 const nextM=k=>{let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
@@ -554,7 +554,7 @@ $('ptest').onclick=async()=>{
   try{if(!await ensurePush(true)){toast('เครื่องนี้ยังรับแจ้งเตือนไม่ได้ ต้องเปิดจากไอคอนบนหน้าจอโฮม');return}
     const r=await (await fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'testpush'})})).json();
     toast(r.ok&&r.sent?'ส่งแจ้งเตือนทดสอบแล้ว รอสักครู่':'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}
-  catch(e){toast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  catch(e){toast('ส่งไม่สำเร็จ ถ้ายังไม่ได้กดอนุญาตสิทธิ์ใน Apps Script ต้องกดก่อน',6000)}
   finally{$('ptest').disabled=false}
 };
 $('notif').onclick=async()=>{
