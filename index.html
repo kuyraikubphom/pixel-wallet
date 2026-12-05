@@ -139,6 +139,12 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .fill.inc{background:var(--mid)}
 .num{font-family:"Press Start 2P";font-size:12px;white-space:nowrap;text-align:right}
 .day{font-size:14px;color:var(--mute);margin:16px 0 6px}
+.catrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;cursor:pointer;border-bottom:3px solid var(--soft)}
+.catrow svg{width:30px;height:30px}
+.catrow .n{font-size:13px;color:var(--mute)}
+.catrow.open{background:var(--soft)}
+.catitems{padding:0 0 6px 18px;border-left:4px solid var(--soft);margin-left:14px}
+.ltot{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:15px}
 .item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;cursor:pointer;border-bottom:3px dotted var(--soft)}
 .item:hover{background:var(--bg)}
 .item svg{width:30px;height:30px}
@@ -238,7 +244,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 </details>
 
 <details class="px fold" data-fold="list">
-  <summary><h2>รายการทั้งหมด</h2></summary>
+  <summary><h2>รายการรายวัน</h2></summary>
   <div id="list"></div>
 </details>
 
@@ -393,9 +399,23 @@ function render(){
    $('mlab').innerHTML=d.map(([k])=>`<span>${SM[+k.slice(5)-1]}</span>`).join('')}
   renderReceipts();
   $('sex').className='btn'+(sumT=='ex'?' on ex':'');$('sin').className='btn'+(sumT=='in'?' on':'');
-  const days={};mt.sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
-  $('list').innerHTML=Object.keys(days).length?Object.entries(days).map(([d,xs])=>{const dt=new Date(d+'T00:00');
-    return `<div class="day">${dt.getDate()} ${MTH[dt.getMonth()]}</div>`+xs.map(x=>`<div class="item${x.id==openId?' open':''}" data-id="${x.id}" role="button" tabindex="0" aria-expanded="${x.id==openId}">${sprite(x.c)}<div><div>${catName(x.t,x.c)}</div><div class="n">${esc(x.n||'')}</div></div><span class="num ${x.t=='ex'?'minus':'plus'}">${x.t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`+(x.id==openId?`<div class="ie" data-for="${x.id}"><div><label for="ia${x.id}">ราคา (บาท)</label><input class="in ia" id="ia${x.id}" inputmode="decimal" value="${x.a}"></div><div><label for="in${x.id}">โน้ต</label><input class="in" id="in${x.id}" maxlength="60" value="${esc(x.n||'')}"></div><div class="acts"><button class="btn" data-act="save">บันทึก</button><button class="btn" data-act="full">แก้หมวด/วันที่</button><button class="btn warn" data-act="del">ลบ</button><button class="btn" data-act="close">ปิด</button></div></div>`:'')).join('')}).join(''):'<p class="empty">ยังไม่มีรายการในเดือนนี้</p>';
+  renderList(mt);
+}
+// รายการรายวัน: แสดงทีละวัน สรุปยอดตามหมวด แตะหมวดเพื่อดู/แก้รายการข้างใน
+let lDay=null,openCat=null;
+const itemRow=x=>`<div class="item${x.id==openId?' open':''}" data-id="${x.id}" role="button" tabindex="0" aria-expanded="${x.id==openId}">${sprite(x.c)}<div><div>${catName(x.t,x.c)}</div><div class="n">${esc(x.n||'')}</div></div><span class="num ${x.t=='ex'?'minus':'plus'}">${x.t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`+(x.id==openId?`<div class="ie" data-for="${x.id}"><div><label for="ia${x.id}">ราคา (บาท)</label><input class="in ia" id="ia${x.id}" inputmode="decimal" value="${x.a}"></div><div><label for="in${x.id}">โน้ต</label><input class="in" id="in${x.id}" maxlength="60" value="${esc(x.n||'')}"></div><div class="acts"><button class="btn" data-act="save">บันทึก</button><button class="btn" data-act="full">แก้หมวด/วันที่</button><button class="btn warn" data-act="del">ลบ</button><button class="btn" data-act="close">ปิด</button></div></div>`:'');
+function renderList(mt){
+  const days=[...new Set(mt.map(x=>x.d))].sort().reverse();
+  if(!days.length){$('list').innerHTML='<p class="empty">ยังไม่มีรายการในเดือนนี้</p>';return}
+  const today=iso(new Date());
+  const cur=lDay&&days.includes(lDay)?lDay:(days.includes(today)?today:days[0]),ci=days.indexOf(cur);
+  const xs=mt.filter(x=>x.d==cur).sort((a,b)=>a.id-b.id);
+  const I=xs.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),O=xs.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0);
+  const groups={};xs.forEach(x=>{const k=x.t+':'+x.c;(groups[k]=groups[k]||{t:x.t,c:x.c,a:0,xs:[]}).xs.push(x);groups[k].a+=x.a});
+  const gs=Object.entries(groups).sort((a,b)=>(a[1].t==b[1].t?b[1].a-a[1].a:(a[1].t=='ex'?-1:1)));
+  const nav=`<div class="rnav"><button class="btn" data-ln="${days[ci+1]||''}" ${days[ci+1]?'':'disabled'} aria-label="วันก่อน">&lt; วันก่อน</button><span class="pix">${toDMY(cur)}</span><button class="btn" data-ln="${ci>0?days[ci-1]:''}" ${ci>0?'':'disabled'} aria-label="วันถัดไป">วันถัดไป &gt;</button></div>`;
+  const tot=`<div class="ltot"><span>รับ <b class="plus">+${fmt(I)}</b></span><span>จ่าย <b class="minus">-${fmt(O)}</b></span></div>`;
+  $('list').innerHTML=nav+tot+gs.map(([k,g])=>`<div class="catrow${openCat==k?' open':''}" data-ck="${k}" role="button" tabindex="0" aria-expanded="${openCat==k}">${sprite(g.c)}<div><div>${catName(g.t,g.c)}</div><div class="n">${g.xs.length} รายการ</div></div><span class="num ${g.t=='ex'?'minus':'plus'}">${g.t=='ex'?'-':'+'}${fmt(g.a)}</span></div>`+(openCat==k?`<div class="catitems">${g.xs.map(itemRow).join('')}</div>`:'')).join('');
 }
 function resetForm(){editing=null;$('amt').value='';$('memo').value='';setDate(iso(new Date()));$('ftitle').textContent='บันทึกรายการใหม่';$('save').textContent='บันทึก';$('editacts').hidden=true;$('del').textContent='ลบรายการนี้';$('del').dataset.sure=''}
 
@@ -411,7 +431,7 @@ $('save').onclick=()=>{
   const rec={t:type,c:cat,a,d:dv,n:$('memo').value.trim()};
   if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);popSaved(rec,'แก้ไขแล้ว!')}
   else{tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!')}
-  const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);
+  const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);lDay=rec.d;
   resetForm();render();persist();
 };
 const openEdit=id=>{const x=tx.find(x=>x.id==id);if(!x)return;editing=id;type=x.t;cat=x.c;renderCats();
@@ -427,8 +447,11 @@ $('list').onclick=e=>{const b=e.target.closest('[data-act]');
       tx=tx.filter(x=>x.id!=id);openId=null;render();persist();toast('ลบแล้ว')}
     else{openId=null;render()}return}
   if(e.target.closest('.ie'))return;
+  const ln=e.target.closest('[data-ln]');if(ln){if(ln.dataset.ln){lDay=ln.dataset.ln;openCat=null;openId=null;render()}return}
+  const cr=e.target.closest('.catrow');if(cr){openCat=openCat==cr.dataset.ck?null:cr.dataset.ck;openId=null;render();return}
   const it=e.target.closest('.item');if(it)toggle(+it.dataset.id)};
-$('list').onkeydown=e=>{const it=e.target.closest('.item');if(it&&e.target==it&&(e.key=='Enter'||e.key==' ')){e.preventDefault();toggle(+it.dataset.id)}
+$('list').onkeydown=e=>{const cr=e.target.closest('.catrow');if(cr&&e.target==cr&&(e.key=='Enter'||e.key==' ')){e.preventDefault();cr.click();return}
+  const it=e.target.closest('.item');if(it&&e.target==it&&(e.key=='Enter'||e.key==' ')){e.preventDefault();toggle(+it.dataset.id)}
   const ie=e.target.closest('.ie');if(ie&&e.key=='Enter'&&e.target.tagName=='INPUT'){ie.querySelector('[data-act=save]').click()}};
 $('cancel').onclick=resetForm;
 async function receiptJpeg(d){
