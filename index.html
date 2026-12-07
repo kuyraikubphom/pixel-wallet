@@ -256,6 +256,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
     <button class="btn" id="reload">โหลดข้อมูลใหม่</button>
     <button class="btn" id="notif">เปิดแจ้งเตือนบนโทรศัพท์</button>
     <button class="btn" id="ptest">ทดสอบแจ้งเตือนใบเสร็จ</button>
+    <button class="btn" id="slipsw" aria-pressed="false">บันทึกจากสลิปอัตโนมัติ: ปิด</button>
   </div>
   <p class="note">ถ้าแก้ข้อมูลในชีตโดยตรง ให้กด "โหลดข้อมูลใหม่" ก่อนบันทึกในแอป</p>
   <div id="keybox" hidden style="margin-top:12px"><label for="keyin">รหัสแอป</label><input class="in" id="keyin" autocomplete="off" placeholder="วางรหัสแอปที่นี่"><div class="acts"><button class="btn" id="keyok">ใช้รหัสนี้</button></div></div>
@@ -324,7 +325,7 @@ const status=t=>{$('sheetstate').textContent=t};
 async function load(){
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
-  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.url)$('opensheet').href=r.url;loaded=true;
+  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}}
   catch(e){status('โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message||e)+' ลองกด "โหลดข้อมูลใหม่"');if(/รหัส/.test(e&&e.message))$('keybox').hidden=false}
@@ -575,6 +576,16 @@ async function ensurePush(force){
     if(r.ok){try{localStorage.setItem('pw-sub',s.endpoint+'|'+day)}catch(e){}}
     return !!r.ok}catch(e){return false}
 }
+// ปุ่มเปิด/ปิดการบันทึกจากสลิป (ค่าเก็บไว้ฝั่งชีต คำสั่งลัดจะเช็กค่านี้ก่อนบันทึก)
+function slipLabel(on){const b=$('slipsw');b.dataset.on=on?'1':'';b.setAttribute('aria-pressed',on);b.textContent='บันทึกจากสลิปอัตโนมัติ: '+(on?'เปิด':'ปิด');b.classList.toggle('go',on)}
+$('slipsw').onclick=async()=>{
+  if(!K||!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}
+  const on=!$('slipsw').dataset.on;$('slipsw').disabled=true;
+  try{const r=await (await fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'slipset',on})})).json();
+    if(r.ok){slipLabel(r.on);toast(r.on?'เปิดบันทึกจากสลิปแล้ว':'ปิดบันทึกจากสลิปแล้ว')}else toast('ตั้งค่าไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  catch(e){toast('ตั้งค่าไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  finally{$('slipsw').disabled=false}
+};
 $('ptest').onclick=async()=>{
   if(!notifOn()||!window.Notification||Notification.permission!='granted'){toast('กด "เปิดแจ้งเตือนบนโทรศัพท์" ก่อน');return}
   $('ptest').disabled=true;
