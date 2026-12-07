@@ -227,6 +227,12 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   </div>
 </section>
 
+<section class="px" id="pendbox" hidden>
+  <h2>รอบันทึก</h2>
+  <p class="note" style="margin-top:-6px">รายการจากแจ้งเตือนธนาคารที่ยังไม่ได้บันทึก</p>
+  <div id="pendlist"></div>
+</section>
+
 <section class="px">
   <h2>ใบเสร็จรายวัน</h2>
   <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
@@ -264,6 +270,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
     <button class="btn" id="notif">เปิดแจ้งเตือนบนโทรศัพท์</button>
     <button class="btn" id="ptest">ทดสอบแจ้งเตือนใบเสร็จ</button>
     <button class="btn" id="slipsw" aria-pressed="false">บันทึกจากสลิปอัตโนมัติ: ปิด</button>
+    <span id="andbox" hidden><button class="btn" id="andauto" aria-pressed="false">บันทึกจากแจ้งเตือนธนาคาร: ปิด</button> <button class="btn" id="andacc">อนุญาตให้อ่านแจ้งเตือน</button></span>
   </div>
   <p class="note">ถ้าแก้ข้อมูลในชีตโดยตรง ให้กด "โหลดข้อมูลใหม่" ก่อนบันทึกในแอป</p>
   <div id="keybox" hidden style="margin-top:12px"><label for="keyin">รหัสแอป</label><input class="in" id="keyin" autocomplete="off" placeholder="วางรหัสแอปที่นี่"><div class="acts"><button class="btn" id="keyok">ใช้รหัสนี้</button></div></div>
@@ -334,7 +341,8 @@ async function load(){
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
   try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
-    if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}}
+    if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
+    renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}}
   catch(e){status('โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message||e)+' ลองกด "โหลดข้อมูลใหม่"');if(/รหัส/.test(e&&e.message))$('keybox').hidden=false}
   $('save').disabled=false;
 }
@@ -569,28 +577,25 @@ async function ocrSlip(file,onp){
   const w=await Tesseract.createWorker('tha+eng',1,{logger:m=>{if(m.status=='recognizing text'&&onp)onp(m.progress)}});
   try{return (await w.recognize(file)).data.text}finally{w.terminate()}
 }
-async function slipFlow(file){
-  if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}
+// หน้าต่างยืนยันรายการ (ใช้ทั้งสลิปจากอัลบั้ม และรายการจากแจ้งเตือนธนาคารบน Android)
+function entryOverlay(title,imgUrl){
   document.querySelectorAll('.slipov').forEach(o=>o.remove());
-  const url=URL.createObjectURL(file),ov=document.createElement('div');ov.className='slipov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','บันทึกจากสลิป');
-  ov.innerHTML=`<div class="box"><h2 style="margin:0">บันทึกจากสลิป</h2><img alt="รูปสลิปที่เลือก" src="${url}"><p class="st" id="sst">กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)</p><div id="sform" hidden></div><div class="acts" style="justify-content:center"><button class="btn" data-x>ยกเลิก</button></div></div>`;
-  const close=()=>{ov.remove();URL.revokeObjectURL(url)};
-  ov.addEventListener('click',e=>{if(e.target==ov||e.target.closest('[data-x]'))close()});
-  document.body.appendChild(ov);
-  let info={amount:null,payee:'',date:'',time:''};
-  try{const text=await ocrSlip(file,p=>{const el=ov.querySelector('#sst');if(el)el.textContent='กำลังอ่านสลิป… '+Math.round(p*100)+'%'});info=parseSlipText(text)}
-  catch(e){}
-  if(!document.body.contains(ov))return;
-  const now=new Date(),d0=info.date||iso(now),t0=info.time||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  ov.querySelector('#sst').textContent=info.amount?'อ่านสลิปแล้ว เช็กข้อมูลแล้วเลือกหมวดหมู่':'อ่านยอดเงินจากรูปนี้ไม่ได้ ใส่เองได้ด้านล่าง';
-  let scat=null;
-  const f=ov.querySelector('#sform');f.hidden=false;
-  f.innerHTML=`<div class="row3"><div><label for="sa">จำนวนเงิน</label><input class="in" id="sa" inputmode="decimal" value="${info.amount||''}"></div><div><label for="sd">วันที่</label><input class="in" id="sd" inputmode="numeric" maxlength="10" value="${toDMY(d0)}"></div><div><label for="stm">เวลา</label><input class="in" id="stm" inputmode="numeric" maxlength="5" value="${t0}"></div></div>
-    <div><label for="sn">โน้ต</label><input class="in" id="sn" maxlength="60" value="${esc('สลิป'+(info.payee?' '+info.payee:''))}"></div>
-    <label>หมวดหมู่</label><div class="cats" id="scats">${CATS.ex.map(([k,n])=>`<button class="btn cat" data-sk="${k}">${sprite(k)}<span>${n}</span></button>`).join('')}</div>
+  const ov=document.createElement('div');ov.className='slipov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title);
+  ov.innerHTML=`<div class="box"><h2 style="margin:0">${title}</h2>${imgUrl?`<img alt="รูปสลิปที่เลือก" src="${imgUrl}">`:''}<p class="st" id="sst"></p><div id="sform" hidden></div><div class="acts" style="justify-content:center"><button class="btn" data-x>ยกเลิก</button></div></div>`;
+  ov._close=()=>{ov.remove();if(imgUrl)URL.revokeObjectURL(imgUrl)};
+  ov.addEventListener('click',e=>{if(e.target==ov||e.target.closest('[data-x]'))ov._close()});
+  document.body.appendChild(ov);return ov;
+}
+function fillEntry(ov,info,onSaved){
+  const t=info.t=='in'?'in':'ex',now=info.ts?new Date(info.ts):new Date();
+  const d0=info.date||iso(now),t0=info.time||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  let scat=null;const f=ov.querySelector('#sform');f.hidden=false;
+  f.innerHTML=`<p style="margin:0;font-size:15px">${t=='in'?'รายรับ':'รายจ่าย'}</p><div class="row3"><div><label for="sa">จำนวนเงิน</label><input class="in" id="sa" inputmode="decimal" value="${info.amount||''}"></div><div><label for="sd">วันที่</label><input class="in" id="sd" inputmode="numeric" maxlength="10" value="${toDMY(d0)}"></div><div><label for="stm">เวลา</label><input class="in" id="stm" inputmode="numeric" maxlength="5" value="${t0}"></div></div>
+    <div><label for="sn">โน้ต</label><input class="in" id="sn" maxlength="60" value="${esc(info.note||'')}"></div>
+    <label>หมวดหมู่</label><div class="cats" id="scats">${CATS[t].map(([k,n])=>`<button class="btn cat" data-sk="${k}">${sprite(k)}<span>${n}</span></button>`).join('')}</div>
     <p class="warn" id="sdup" hidden></p><button class="btn go" id="ssave">บันทึก</button>`;
   const dupCheck=()=>{const a=parseFloat(f.querySelector('#sa').value.replace(/,/g,'')),d=fromDMY(f.querySelector('#sd').value);
-    const dup=d&&a>0&&tx.some(x=>x.t=='ex'&&x.d==d&&Math.abs(x.a-a)<0.005);const w=f.querySelector('#sdup');w.hidden=!dup;w.textContent=dup?'วันนั้นมีรายจ่ายยอดนี้อยู่แล้ว เช็กว่าไม่ได้บันทึกซ้ำ':''};
+    const dup=d&&a>0&&tx.some(x=>x.t==t&&x.d==d&&Math.abs(x.a-a)<0.005);const w=f.querySelector('#sdup');w.hidden=!dup;w.textContent=dup?'วันนั้นมีรายการยอดนี้อยู่แล้ว เช็กว่าไม่ได้บันทึกซ้ำ':''};
   dupCheck();f.addEventListener('input',dupCheck);
   f.querySelector('#scats').onclick=e=>{const b=e.target.closest('[data-sk]');if(!b)return;scat=b.dataset.sk;f.querySelectorAll('[data-sk]').forEach(x=>x.classList.toggle('on',x==b))};
   f.querySelector('#ssave').onclick=()=>{
@@ -600,11 +605,51 @@ async function slipFlow(file){
     if(!scat){toast('เลือกหมวดหมู่ก่อนนะ');return}
     const [y,m,dd]=d.split('-').map(Number);let id=new Date(y,m-1,dd,+tm[1],+tm[2]).getTime()+(Date.now()%59000);
     while(tx.some(x=>x.id==id))id++;
-    const rec={t:'ex',c:scat,a,d,n:f.querySelector('#sn').value.trim()};
-    tx.push({id,...rec});close();popSaved(rec,'บันทึกแล้ว!');
+    const rec={t,c:scat,a,d,n:f.querySelector('#sn').value.trim()};
+    tx.push({id,...rec});ov._close();popSaved(rec,'บันทึกแล้ว!');
     const dv=new Date(d+'T00:00');view=new Date(dv.getFullYear(),dv.getMonth(),1);lDay=d;render();persist();
+    if(onSaved)onSaved();
   };
 }
+async function slipFlow(file){
+  if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}
+  const ov=entryOverlay('บันทึกจากสลิป',URL.createObjectURL(file));
+  ov.querySelector('#sst').textContent='กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)';
+  let info={amount:null,payee:'',date:'',time:''};
+  try{const text=await ocrSlip(file,p=>{const el=ov.querySelector('#sst');if(el)el.textContent='กำลังอ่านสลิป… '+Math.round(p*100)+'%'});info=parseSlipText(text)}
+  catch(e){}
+  if(!document.body.contains(ov))return;
+  ov.querySelector('#sst').textContent=info.amount?'อ่านสลิปแล้ว เช็กข้อมูลแล้วเลือกหมวดหมู่':'อ่านยอดเงินจากรูปนี้ไม่ได้ ใส่เองได้ด้านล่าง';
+  fillEntry(ov,{t:'ex',amount:info.amount,date:info.date,time:info.time,note:'สลิป'+(info.payee?' '+info.payee:'')});
+}
+// รายการที่ส่งมาทางลิงก์ เช่น ?add=1&t=ex&a=150&ts=...&n=...&pid=... (แอป Android ใช้เปิดหน้านี้)
+let pendingAdd=null;
+{const q=new URLSearchParams(location.search);if(q.get('add')){pendingAdd={t:q.get('t')||'ex',amount:parseFloat(q.get('a'))||null,ts:+q.get('ts')||Date.now(),note:q.get('n')||'',pid:q.get('pid')||''};
+  ['add','t','a','ts','n','pid'].forEach(k=>q.delete(k));try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
+function openAdd(info){const ov=entryOverlay(info.title||'บันทึกเข้ากระเป๋าพิกเซล');ov.querySelector('#sst').textContent=info.src?('จาก '+info.src):'';
+  fillEntry(ov,info,()=>{if(info.pid&&window.AndroidPW){try{AndroidPW.remove(info.pid)}catch(e){}renderPending()}})}
+// กล่อง "รอบันทึก" (เฉพาะแอป Android: รายการจากแจ้งเตือนธนาคารที่กด "ไม่บันทึก" ไว้)
+function renderPending(){
+  const box=$('pendbox');if(!window.AndroidPW){box.hidden=true;return}
+  let list=[];try{list=JSON.parse(AndroidPW.pending()||'[]')}catch(e){}
+  box.hidden=!list.length;
+  $('pendlist').innerHTML=list.map(p=>`<div class="catrow" data-pid="${esc(p.id)}" role="button" tabindex="0"><span class="pix" style="font-size:9px">${p.t=='in'?'รับ':'จ่าย'}</span><div><div>${esc(p.src||'ธนาคาร')}</div><div class="n">${new Date(p.ts).toLocaleString('th-TH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><span class="num ${p.t=='in'?'plus':'minus'}">${p.t=='in'?'+':'-'}${fmt(p.a)}</span></div><div class="acts" style="margin:4px 0 10px"><button class="btn go" data-padd="${esc(p.id)}">บันทึก</button><button class="btn" data-pdel="${esc(p.id)}">ทิ้ง</button></div>`).join('');
+}
+$('pendlist').onclick=e=>{let list=[];try{list=JSON.parse(AndroidPW.pending()||'[]')}catch(err){}
+  const ad=e.target.closest('[data-padd],[data-pid]'),dl=e.target.closest('[data-pdel]');
+  if(dl){try{AndroidPW.remove(dl.dataset.pdel)}catch(err){}renderPending();return}
+  if(ad){if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}const id=ad.dataset.padd||ad.dataset.pid,p=list.find(x=>x.id==id);if(p)openAdd({t:p.t,amount:p.a,ts:p.ts,note:p.n||'',src:p.src,pid:p.id})}};
+// ปุ่มตั้งค่าเฉพาะแอป Android
+function renderAndroid(){
+  const on=!!window.AndroidPW;$('andbox').hidden=!on;if(!on)return;
+  let auto=false,acc=false;try{auto=AndroidPW.isAuto();acc=AndroidPW.hasAccess()}catch(e){}
+  $('andauto').textContent='บันทึกจากแจ้งเตือนธนาคาร: '+(auto?'เปิด':'ปิด');$('andauto').classList.toggle('go',auto);$('andauto').setAttribute('aria-pressed',auto);
+  $('andacc').hidden=acc;
+}
+$('andauto').onclick=()=>{try{const on=!AndroidPW.isAuto();AndroidPW.setAuto(on);if(on&&!AndroidPW.hasAccess())AndroidPW.openAccess();toast(on?'เปิดแล้ว':'ปิดแล้ว')}catch(e){}renderAndroid()};
+$('andacc').onclick=()=>{try{AndroidPW.openAccess()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAndroid();renderPending()}});
+window.pwAdd=info=>{if(loaded)openAdd(info);else pendingAdd=info};
 $('slipbtn').onclick=()=>{if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}$('slipfile').value='';$('slipfile').click()};
 $('slipfile').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)slipFlow(fl)};
 function showJpeg(d,url){
