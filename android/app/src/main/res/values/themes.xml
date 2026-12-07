@@ -1,0 +1,7 @@
+<resources>
+    <style name="Pixel" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#24442c</item>
+        <item name="android:navigationBarColor">#24442c</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>
