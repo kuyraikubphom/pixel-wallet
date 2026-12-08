@@ -170,6 +170,15 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .rnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .rnav .pix{font-size:11px}
 .rnav .btn[disabled]{opacity:.35}
+.bud{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:3px dotted var(--soft)}
+.bud svg{width:30px;height:30px}
+.bud .n{font-size:13px;color:var(--mute)}
+.bbar{height:10px;background:var(--soft);margin-top:6px}
+.bbar i{display:block;height:100%;background:var(--mid)}
+.bbar i.b50{background:var(--c2)}.bbar i.b80{background:var(--c7)}.bbar i.b100{background:var(--red)}
+.bud .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.bedit{display:flex;gap:8px;align-items:center;padding:0 6px 10px 50px}
+.bedit .in{max-width:140px}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -247,6 +256,12 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   </div>
   <div class="donut" id="donutbox"><svg id="donut" viewBox="0 0 40 40" shape-rendering="crispEdges" role="img" aria-label="สัดส่วนตามหมวดหมู่"></svg><div class="dc"><b id="dpct"></b><span id="dlab"></span></div></div>
   <div class="bars" id="bars"></div>
+</details>
+
+<details class="px fold" data-fold="budget">
+  <summary><h2>งบรายหมวด</h2></summary>
+  <p class="note" style="margin-top:-6px">ตั้งงบต่อเดือนของแต่ละหมวด แอปจะเตือนเมื่อใช้ถึง 50%, 80% และ 100%</p>
+  <div id="budgets"></div>
 </details>
 
 <details class="px fold" data-fold="trend">
@@ -339,7 +354,7 @@ const status=t=>{$('sheetstate').textContent=t};
 async function load(){
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
-  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
+  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.budgets&&typeof r.budgets=='object'){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
     renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}}
@@ -415,7 +430,7 @@ function render(){
    $('mlab').innerHTML=d.map(([k])=>`<span>${SM[+k.slice(5)-1]}</span>`).join('')}
   renderReceipts();
   $('sex').className='btn'+(sumT=='ex'?' on ex':'');$('sin').className='btn'+(sumT=='in'?' on':'');
-  renderList(mt);
+  renderList(mt);renderBudgets(mt);
 }
 // รายการรายวัน: แสดงทีละวัน สรุปยอดตามหมวด แตะหมวดเพื่อดู/แก้รายการข้างใน
 let lDay=null,openCat=null;
@@ -446,7 +461,7 @@ $('save').onclick=()=>{
   const dv=fromDMY($('dtxt').value);if(!dv){toast('วันที่ต้องเป็น วว/ดด/ปปปป');$('dtxt').focus();return}
   const rec={t:type,c:cat,a,d:dv,n:$('memo').value.trim()};
   if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);popSaved(rec,'แก้ไขแล้ว!')}
-  else{tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!')}
+  else{tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec)}
   const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);lDay=rec.d;
   resetForm();render();persist();
 };
@@ -606,7 +621,7 @@ function fillEntry(ov,info,onSaved){
     const [y,m,dd]=d.split('-').map(Number);let id=new Date(y,m-1,dd,+tm[1],+tm[2]).getTime()+(Date.now()%59000);
     while(tx.some(x=>x.id==id))id++;
     const rec={t,c:scat,a,d,n:f.querySelector('#sn').value.trim()};
-    tx.push({id,...rec});ov._close();popSaved(rec,'บันทึกแล้ว!');
+    tx.push({id,...rec});ov._close();popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec);
     const dv=new Date(d+'T00:00');view=new Date(dv.getFullYear(),dv.getMonth(),1);lDay=d;render();persist();
     if(onSaved)onSaved();
   };
@@ -695,6 +710,42 @@ function popSaved(r,title){
   lastMsg=(title.replace('!',''))+': '+name+' '+sign+Math.round(r.a).toLocaleString('th-TH')+' บาท'+(r.n?' ('+r.n+')':'');
 }
 $('pop').onclick=()=>$('pop').classList.remove('show');
+// งบรายหมวด: เก็บในเครื่อง และส่งไปเก็บที่ชีตด้วยถ้าฝั่งชีตรองรับ
+let budgets={};try{budgets=JSON.parse(localStorage.getItem('pw-budgets')||'{}')||{}}catch(e){}
+let bEdit=null;
+function saveBudgets(){try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}
+  if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'budgetset',b:budgets})}).catch(()=>{})}
+const spentIn=(m,c)=>tx.filter(x=>x.t=='ex'&&x.c==c&&x.d.slice(0,7)==m).reduce((s,x)=>s+x.a,0);
+const bClass=p=>p>=100?'b100':p>=80?'b80':p>=50?'b50':'';
+function renderBudgets(mt){
+  const m=curKey();
+  $('budgets').innerHTML=CATS.ex.map(([k,n])=>{const b=budgets[k]||0,sp=spentIn(m,k),p=b?Math.round(sp/b*100):0;
+    return `<div class="bud">${sprite(k)}<div><div>${n}</div><div class="n">${b?`${fmt(sp)} / ${fmt(b)} · ${p}%${p>=100?' เกินงบ':''}`:`ใช้ไป ${fmt(sp)} · ยังไม่ตั้งงบ`}</div>${b?`<div class="bbar"><i class="${bClass(p)}" style="width:${Math.min(100,p)}%"></i></div>`:''}</div><button class="btn" data-bk="${k}">${b?'แก้':'ตั้งงบ'}</button></div>`+
+      (bEdit==k?`<div class="bedit"><input class="in" id="bin" inputmode="decimal" placeholder="บาท/เดือน" value="${b||''}" aria-label="งบ${n}ต่อเดือน"><button class="btn go" data-bsave="${k}">บันทึก</button>${b?`<button class="btn" data-bdel="${k}">ลบงบ</button>`:''}</div>`:'');}).join('');
+  if(bEdit){const i=$('bin');i&&i.focus()}
+}
+$('budgets').onclick=e=>{
+  const k=e.target.closest('[data-bk]'),sv=e.target.closest('[data-bsave]'),dl=e.target.closest('[data-bdel]');
+  if(k){bEdit=bEdit==k.dataset.bk?null:k.dataset.bk;render();return}
+  if(sv){const v=parseFloat(($('bin').value||'').replace(/,/g,''));if(!(v>0)){toast('ใส่งบเป็นตัวเลขก่อนนะ');return}
+    budgets[sv.dataset.bsave]=v;bEdit=null;saveBudgets();render();toast('ตั้งงบแล้ว');return}
+  if(dl){delete budgets[dl.dataset.bdel];bEdit=null;saveBudgets();render();toast('ลบงบแล้ว')}};
+$('budgets').onkeydown=e=>{if(e.key=='Enter'&&e.target.id=='bin'){const b=$('budgets').querySelector('[data-bsave]');b&&b.click()}};
+// เตือนเมื่อรายจ่ายใหม่ทำให้ใช้งบหมวดนั้นข้าม 50% / 80% / 100%
+function budgetAlert(rec){
+  if(rec.t!='ex')return;const b=budgets[rec.c];if(!b)return;
+  const m=rec.d.slice(0,7),after=spentIn(m,rec.c),before=after-rec.a,pa=after/b*100,pb=before/b*100;
+  const th=[100,80,50].find(t=>pa>=t&&pb<t);if(!th)return;
+  const name=catName('ex',rec.c),pct=Math.round(pa);
+  const msg=th>=100?`เกินงบ${name}แล้ว ใช้ไป ${fmt(after)} จาก ${fmt(b)}`:`งบ${name}ใช้ไป ${pct}% แล้ว (${fmt(after)} จาก ${fmt(b)})`;
+  lastMsg=(lastMsg?lastMsg+' · ':'')+msg;
+  setTimeout(()=>{
+    playSfx(sfxNote);
+    $('pop').innerHTML=`<div class="ic">${sprite(rec.c)}</div><div><div class="t" style="color:var(${th>=100?'--red':'--c7'})">${th>=100?'เกินงบ!':'งบ '+th+'%!'}</div><div class="a ${th>=100?'minus':''}">${pct}%</div><div class="m">${name} ${fmt(after)} / ${fmt(b)}</div></div><div class="bar2"><i></i></div>`;
+    const p=$('pop');p.classList.remove('show');void p.offsetWidth;p.classList.add('show');
+    clearTimeout(popT);popT=setTimeout(()=>p.classList.remove('show'),3200);
+  },2900);
+}
 const notifOn=()=>{try{return localStorage.getItem('pw-notif')=='1'}catch(e){return false}};
 async function sysNotify(msg){
   if(!notifOn()||!('Notification' in window)||Notification.permission!='granted'||!('serviceWorker' in navigator))return;
