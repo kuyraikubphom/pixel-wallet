@@ -684,7 +684,8 @@ function parseSlipText(text) {
   const TH = ['ม.ค','ก.พ','มี.ค','เม.ย','พ.ค','มิ.ย','ก.ค','ส.ค','ก.ย','ต.ค','พ.ย','ธ.ค'];
   const EN = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
   let date = '', time = '';
-  const dm = t.match(/(\d{1,2})\s*(ม\.?\s?ค|ก\.?\s?พ|มี\.?\s?ค|เม\.?\s?ย|พ\.?\s?ค|มิ\.?\s?ย|ก\.?\s?ค|ส\.?\s?ค|ก\.?\s?ย|ต\.?\s?ค|พ\.?\s?ย|ธ\.?\s?ค|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z.]*\s*(\d{2,4})/i);
+  const td = t.replace(/([ก-ฮ])[\u0e38\u0e39\u0e48-\u0e4c]+(?=\.\s?[ก-ฮ])/g, '$1'); // OCR มักเติมสระล่าง/วรรณยุกต์เกิน เช่น ธุ.ค.
+  const dm = td.match(/(\d{1,2})\s*(ม\.?\s?ค|ก\.?\s?พ|มี\.?\s?ค|เม\.?\s?ย|พ\.?\s?ค|มิ\.?\s?ย|ก\.?\s?ค|ส\.?\s?ค|ก\.?\s?ย|ต\.?\s?ค|พ\.?\s?ย|ธ\.?\s?ค|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z.]*\s*(\d{2,4})/i);
   if (dm) {
     const key = dm[2].replace(/\s/g, '');
     let mo = TH.findIndex(x => x.replace('.', '') === key.replace(/\./g, ''));
@@ -698,7 +699,12 @@ function parseSlipText(text) {
     if (ds) { let y = +ds[3]; if (y < 100) y = y >= 40 ? 2500 + y - 543 : 2000 + y; else if (y > 2400) y -= 543;
       if (+ds[2] >= 1 && +ds[2] <= 12) date = y + '-' + String(ds[2]).padStart(2, '0') + '-' + String(ds[1]).padStart(2, '0'); }
   }
-  const tm = t.match(/(?:^|\D)([01]?\d|2[0-3])[:.]([0-5]\d)(?:[:.][0-5]\d)?\s*(?:น\.?|$|\n)/m);
+  const tm = t.match(/(?:^|[^\d.,])([01]?\d|2[0-3]):([0-5]\d)(?!\d)/) || t.match(/(?:^|\D)([01]?\d|2[0-3])\.([0-5]\d)\s*น/);
+  if (!date) { // เดือนอ่านเพี้ยน แต่ปีอ่านได้ (เช่น "08 S.A. 2569 08:45") และเป็นวันเดียวกับวันนี้ → ใช้วันนี้
+    const yd = t.match(/(?:^|\D)(\d{1,2})\s+\S{1,8}\s+(25\d\d|20\d\d)\s+\d{1,2}:\d{2}/);
+    if (yd) { const n = new Date(), y = +yd[2] > 2400 ? +yd[2] - 543 : +yd[2];
+      if (y === n.getFullYear() && +yd[1] === n.getDate()) date = y + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+  }
   if (tm) time = String(tm[1]).padStart(2, '0') + ':' + tm[2];
   return { isSlip: isSlip && amount > 0, amount: amount > 0 ? amount : null, ref: r ? r[1] : '', payee: p ? p[1].trim() : guess, date, time };
 }
@@ -1011,6 +1017,14 @@ $('bkcsv').onclick=()=>{
 applyLayout();
 resetForm();renderCats();render();load();
 }
+
+// อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
+const BUILD='b1796703905';
+function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
+  const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
+  try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}).catch(()=>{})}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 </script>
 </body>
 </html>
