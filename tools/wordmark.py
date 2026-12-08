@@ -10,20 +10,18 @@ def coin(d, cx, cy, r, ink, ring=True):
 
 def word(font='Mitr-600', size=220, ink=INK, one=ACC, bg=None, pad=40, pill=False):
     f = F(font, size); tmp = ImageDraw.Draw(Image.new('RGB', (10, 10)))
-    w1 = tmp.textlength('สายมู', font=f); asc, desc = f.getmetrics()
-    r = int(size * .36); w0 = 2 * r; w2 = tmp.textlength('1', font=f)
-    gap = size * .06
-    W = int(pad * 2 + w1 + gap + w0 + gap * .5 + w2 + (size * .3 if pill else 0)); H = int(pad * 2 + asc + desc + size * .25)
+    w1 = tmp.textlength('สายมู', font=f); w2 = tmp.textlength('01', font=f); asc, desc = f.getmetrics()
+    gap = size * .08
+    W = int(pad * 2 + w1 + gap + w2 + (size * .36 if pill else 0)); H = int(pad * 2 + asc + desc + size * .25)
     im = Image.new('RGBA', (W, H), bg + (255,) if bg else (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     base = pad + asc
     d.text((pad, base), 'สายมู', font=f, fill=ink, anchor='ls')
     x = pad + w1 + gap
-    cy = base - size * .36
     if pill:
-        d.rounded_rectangle((x - size * .08, cy - r - size * .1, x + w0 + gap * .5 + w2 + size * .22, cy + r + size * .1), int(r + size * .1), fill=one)
-        coin(d, x + r + size * .04, cy, r, ink); d.text((x + w0 + gap * .5 + size * .06, base), '1', font=f, fill=CREAM, anchor='ls')
+        top = base - size * .78; d.rounded_rectangle((x, top - size * .1, x + w2 + size * .36, base + size * .12), int(size * .5), fill=one)
+        d.text((x + size * .18, base), '01', font=f, fill=CREAM, anchor='ls')
     else:
-        coin(d, x + r, cy, r, ink); d.text((x + w0 + gap * .5, base), '1', font=f, fill=one, anchor='ls')
+        d.text((x, base), '01', font=f, fill=one, anchor='ls')
     return im.crop(im.getbbox()) if not bg else im
 
 def pad_to(im, W, H, bg):
@@ -39,7 +37,7 @@ if __name__ == '__main__':
     head = m.crop((40, 20, 472, 360)).resize((300, 236), Image.LANCZOS)
     L = Image.new('RGBA', (1500, 420), (0, 0, 0, 0)); L.paste(head, (30, 92), head)
     w = word('Mitr-600', size=190); L.paste(w, (370, 90), w)
-    d = ImageDraw.Draw(L); d.text((376, 90 + w.height + 26), 'จดเงินทุกวัน รู้ดวงทุกเช้า', font=F('Anuphan-400', 54), fill=(111, 95, 82), anchor='lt')
+    d = ImageDraw.Draw(L); d.text((376, 90 + w.height + 26), 'จดเงินทุกวัน รู้ทันดวงชะตา', font=F('Anuphan-400', 54), fill=(111, 95, 82), anchor='lt')
     L.crop(L.getbbox()).save(out + 'wm-lockup.png')
     # แบบตั้ง: น้องมูมู + wordmark
     S = Image.new('RGBA', (900, 980), (0, 0, 0, 0)); mm = m.resize((560, 560), Image.LANCZOS); S.paste(mm, (170, 0), mm)
