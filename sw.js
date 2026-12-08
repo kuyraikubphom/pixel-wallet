@@ -21,7 +21,7 @@ self.addEventListener('push', e => {
     const c = LUCK_T[t.w];
     e.waitUntil(self.registration.showNotification('สายมู01 · ดวงวัน' + LUCK_D[t.w], {
       body: '👕 เสื้อเสริมเงินทอง: ' + c[0] + '\n🚫 ห้ามใส่: ' + c[1] + '\n🔢 เลขนำโชค ' + luckyDigits(t) + ' · เลขกำลังวัน ' + (t.w + 1),
-      icon: 'icon-192.png', badge: 'icon-192.png', tag: 'pw-luck-' + t.y + t.m + t.d, data: { luck: 1 }
+      icon: 'mascot/day-' + t.w + '.png', badge: 'icon-192.png', tag: 'pw-luck-' + t.y + t.m + t.d, data: { luck: 1 }
     }));
     return;
   }

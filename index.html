@@ -372,6 +372,18 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 [data-skin^="mu-"] .warn{border-radius:12px}
 [data-skin^="mu-"] .logo{image-rendering:auto;border-radius:12px;box-shadow:none}
 [data-skin^="mu-"] .luck{background:var(--card)}
+
+/* ตัวอักษรโลโก้ + น้องมูมู */
+.wm{display:none}.wm img{height:44px;width:auto;display:block}
+[data-skin^="mu-"] .wm{display:inline-block}[data-skin^="mu-"] .brandtxt,[data-skin^="mu-"] .logo{display:none}
+[data-skin^="mu-"] h1{display:flex;align-items:center}
+.lmas{width:44px;height:44px;vertical-align:-12px;margin-right:6px}
+#splash{display:none}
+[data-skin^="mu-"] #splash{display:grid;place-items:center;position:fixed;inset:0;z-index:90;background:var(--bg);transition:opacity .45s ease,visibility .45s}
+[data-skin^="mu-"] #splash img{width:min(58vw,260px);height:auto;animation:mupop .6s cubic-bezier(.2,.9,.3,1.3) both}
+#splash.hide{opacity:0;visibility:hidden}
+@keyframes mupop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}}
 </style>
 <script>/* ธีมหน้าตา: ?skin=... &logo=... หรือที่เลือกไว้ในแอป */(function(){try{
 var P=new URLSearchParams(location.search),q=P.get('skin'),lq=P.get('logo');
@@ -392,7 +404,8 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
 <body>
 <div class="wrap">
 <header>
-  <h1><img class="logo" id="logo" src="icon-192.png" alt="" width="40" height="40"><script>document.getElementById('logo').src=window.__skinIcon||'icon-192.png'</script>สายมู01</h1>
+  <h1><img class="logo" id="logo" src="icon-192.png" alt="" width="40" height="40"><script>document.getElementById('logo').src=window.__skinIcon||'icon-192.png'</script><span class="brandtxt">สายมู01</span><picture class="wm"><source srcset="mascot/wm-rev.png" media="(prefers-color-scheme: dark)"><img src="mascot/wm-a.png" alt="สายมู01" width="600" height="172"></picture></h1>
+<div id="splash" aria-hidden="true"><img src="mascot/wm-stack.png" alt=""></div>
   <button class="btn" id="morebtn" aria-haspopup="dialog" aria-controls="more">&#9776; อื่น ๆ</button>
   <div class="month">
     <button class="btn pix" id="prev" aria-label="เดือนก่อน">&lt;</button>
@@ -402,7 +415,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
 </header>
 <section class="px luck" id="luck">
   <details class="fold" id="luckd" data-fold="luck" data-def="1" open>
-    <summary><h2>ดวงวันนี้ · <span id="lday"></span></h2></summary>
+    <summary><h2><img id="lmas" class="lmas" alt="" width="48" height="48">ดวงวันนี้ · <span id="lday"></span></h2></summary>
     <div id="lcolors"></div>
     <div class="lnum">
       <div><small>เลขกำลังวัน</small><b id="lpow"></b></div>
@@ -1263,6 +1276,7 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
   }
 })();
 
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),600)}},1100);
 // ดวงวันนี้: สีเสื้อมงคลตามวัน (ตารางปี 2569 อ้างอิงมหาทักษา จาก OFM) + เลขกำลังวัน + เลขนำโชคสุ่มประจำวัน
 (function(){
   const g=id=>document.getElementById(id);if(!g('luck'))return;
@@ -1283,7 +1297,7 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
   const DAY=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],L=['เงินทอง','งาน/อำนาจ','รัก/เสน่ห์','ห้ามใส่'];
   function show(){
     const now=new Date(),w=now.getDay(),key=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
-    g('lday').textContent='วัน'+DAY[w]+' '+now.getDate()+'/'+(now.getMonth()+1);
+    g('lday').textContent='วัน'+DAY[w]+' '+now.getDate()+'/'+(now.getMonth()+1);g('lmas').src='mascot/day-'+w+'.png';
     g('lcolors').innerHTML=T[w].map((c,i)=>`<div class="lrow${i==3?' bad':''}"><span>${L[i]}</span><span>${c.split(',').map(n=>`<span class="cc"><i class="dot" style="background:${C[n]||'#ccc'}"></i>${n}</span>`).join('')}</span></div>`).join('');
     g('lpow').textContent=String(w+1);
     let x=key*2654435761%4294967296;const r=()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296};
@@ -1314,21 +1328,22 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
     if(skin==='2026'){const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#4f46e5');gr.addColorStop(.5,'#7c3aed');gr.addColorStop(1,'#db2777');x.fillStyle=gr;x.globalAlpha=.18;x.fillRect(0,0,W,H);x.globalAlpha=1}
     // วงกลมตกแต่งแบบมินิมอล
     x.fillStyle=P.lt;x.globalAlpha=.7;x.beginPath();x.arc(W-60,250,260,0,7);x.fill();x.beginPath();x.arc(80,H-220,200,0,7);x.fill();x.globalAlpha=1;
-    const logo=await img(window.__skinIcon||'icon-192.png');
-    const top=250;
-    if(logo){x.save();rr(x,W/2-90,top,180,180,skin?44:0);x.clip();x.imageSmoothingEnabled=!!skin;x.drawImage(logo,W/2-90,top,180,180);x.restore()}
-    x.textAlign='center';x.fillStyle=P.ink;x.font='600 46px '+FF;x.fillText('สายมู01',W/2,top+250);
-    x.fillStyle=P.mute;x.font='400 34px '+FF;x.fillText('ดวงวันนี้',W/2,top+330);
-    const d=L.date;x.fillStyle=P.ink;x.font='600 64px '+FF;x.fillText('วัน'+L.DAY[L.w]+' '+d.getDate()+' '+MTH[d.getMonth()]+' '+(d.getFullYear()+543),W/2,top+415);
+    // น้องมูมูใส่ผ้าพันคอสีมงคลของวันนี้ + ตัวอักษรโลโก้ (พื้นเข้มใช้แบบสีครีม)
+    const lum=(()=>{const m=P.bg.match(/\d+/g)||[255,255,255];return .299*m[0]+.587*m[1]+.114*m[2]})();
+    const mas=await img('mascot/day-'+L.w+'.png'),wm=await img(lum<110?'mascot/wm-rev.png':'mascot/wm-a.png');
+    if(mas)x.drawImage(mas,W/2-150,140,300,300);
+    if(wm){const wh=84,ww=wm.width*wh/wm.height;x.drawImage(wm,W/2-ww/2,462,ww,wh)}
+    x.textAlign='center';x.fillStyle=P.mute;x.font='400 34px '+FF;x.fillText('ดวงวันนี้',W/2,612);
+    const d=L.date;x.fillStyle=P.ink;x.font='600 64px '+FF;x.fillText('วัน'+L.DAY[L.w]+' '+d.getDate()+' '+MTH[d.getMonth()]+' '+(d.getFullYear()+543),W/2,692);
     // การ์ดสีเสื้อ
-    const cx=90,cw=W-180,cy=top+480,rowH=150,ch=rowH*4+60;
+    const cx=90,cw=W-180,cy=740,rowH=130,ch=rowH*4+60;
     x.fillStyle=P.card;rr(x,cx,cy,cw,ch,48);x.fill();
     x.textAlign='left';
     L.rows.forEach(([lab,names],i)=>{
       const y=cy+30+i*rowH;
       if(i){x.strokeStyle=P.lt;x.lineWidth=3;x.setLineDash([10,10]);x.beginPath();x.moveTo(cx+40,y);x.lineTo(cx+cw-40,y);x.stroke();x.setLineDash([])}
-      x.fillStyle=i==3?P.red:P.mute;x.font='500 34px '+FF;x.fillText(i==3?'ห้ามใส่':'เสริม'+lab,cx+50,y+60);
-      let px=cx+50,py=y+118;
+      x.fillStyle=i==3?P.red:P.mute;x.font='500 34px '+FF;x.fillText(i==3?'ห้ามใส่':'เสริม'+lab,cx+50,y+54);
+      let px=cx+50,py=y+106;
       names.forEach(n=>{x.font='500 40px '+FF;const tw=x.measureText(n).width;if(px+60+tw>cx+cw-40){px=cx+50;py+=58}
         x.fillStyle=L.C[n]||'#ccc';x.beginPath();x.arc(px+20,py-14,20,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=2;x.stroke();
         x.fillStyle=P.ink;x.fillText(n,px+52,py);px+=52+tw+40});
@@ -1336,11 +1351,11 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
     // เลข
     const ny=cy+ch+40,bw=(cw-30)/2;
     [['เลขกำลังวัน',L.pow],['เลขนำโชควันนี้',L.lucky]].forEach(([t,v],i)=>{
-      const bx=cx+i*(bw+30);x.fillStyle=P.lt;rr(x,bx,ny,bw,250,44);x.fill();
-      x.textAlign='center';x.fillStyle=P.mute;x.font='500 34px '+FF;x.fillText(t,bx+bw/2,ny+70);
-      x.fillStyle=P.ink;x.font='600 100px '+FF;x.fillText(v,bx+bw/2,ny+190)});
+      const bx=cx+i*(bw+30);x.fillStyle=P.lt;rr(x,bx,ny,bw,220,44);x.fill();
+      x.textAlign='center';x.fillStyle=P.mute;x.font='500 34px '+FF;x.fillText(t,bx+bw/2,ny+64);
+      x.fillStyle=P.ink;x.font='600 92px '+FF;x.fillText(v,bx+bw/2,ny+172)});
     x.fillStyle=P.mute;x.font='400 26px '+FF;x.textAlign='center';
-    x.fillText('สีเสื้อตามตารางมหาทักษา ปี 2569 · เลขนำโชคสุ่มเพื่อความสนุก',W/2,ny+330);
+    x.fillText('สีเสื้อตามตารางมหาทักษา ปี 2569 · เลขนำโชคสุ่มเพื่อความสนุก',W/2,ny+282);
     return new Promise(ok=>c.toBlob(b=>ok(b),'image/png'));
   }
   const share=async()=>{
