@@ -255,7 +255,9 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <div id="pendlist"></div>
 </section>
 
-<section class="px">
+<div id="homeslot" style="display:contents"></div>
+
+<section class="px" data-page="rcpt">
   <h2>ใบเสร็จรายวัน</h2>
   <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
   <div class="rcpts" id="rcpts"></div>
@@ -264,6 +266,8 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 <div class="more" id="more" hidden role="dialog" aria-modal="true" aria-labelledby="moretitle">
 <div class="mbar"><button class="btn" id="moreback">&lt; กลับ</button><h2 id="moretitle">เมนูอื่น ๆ</h2></div>
 <div class="mgrid" id="mgrid">
+  <button class="btn mitem" data-open="layout"><b>จัดหน้าแรก</b><span>เลือกเองว่าส่วนไหนอยู่หน้าแรก ส่วนไหนอยู่ในเมนู</span></button>
+  <button class="btn mitem" data-open="rcpt"><b>ใบเสร็จรายวัน</b><span>ใบเสร็จของแต่ละวัน ดาวน์โหลดรูป</span></button>
   <button class="btn mitem" data-open="list"><b>รายการรายวัน</b><span>ดู แก้ไข หรือลบรายการ</span></button>
   <button class="btn mitem" data-open="cats"><b>สรุปตามหมวดหมู่</b><span>วงกลมสัดส่วนรายจ่าย/รายรับ</span></button>
   <button class="btn mitem" data-open="trend"><b>กราฟ 6 เดือน</b><span>เทียบรายรับรายจ่ายย้อนหลัง</span></button>
@@ -271,6 +275,11 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
   <button class="btn mitem" data-open="settings"><b>ชีตและการตั้งค่า</b><span>Google Sheets, แจ้งเตือน, สลิปอัตโนมัติ</span></button>
 </div>
+<section class="px" data-page="layout" data-fixed>
+  <h2>จัดหน้าแรก</h2>
+  <p class="note" style="margin-top:-6px">ยอดคงเหลือและการบันทึกรายการอยู่หน้าแรกเสมอ ส่วนอื่นเลือกได้ตามนี้</p>
+  <div id="layoutlist"></div>
+</section>
 <section class="px" data-page="list">
   <h2>รายการรายวัน</h2>
   <p class="note" style="margin-top:-6px">แตะหมวดเพื่อดูรายการ แล้วแตะรายการเพื่อแก้ราคา โน้ต หรือลบ</p>
@@ -853,9 +862,10 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=localStorage.getItem(key)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
+const MORE_T={layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
+  if(page&&!$('more').contains(document.querySelector(`[data-page="${page}"]`))){closeMore();document.querySelector(`[data-page="${page}"]`).scrollIntoView({behavior:'smooth'});return}
   morePage=page||null;$('more').hidden=false;document.body.style.overflow='hidden';
   $('mgrid').hidden=!!morePage;$('moretitle').textContent=morePage?MORE_T[morePage]:'เมนูอื่น ๆ';
   document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=x.dataset.page!=morePage);
@@ -867,6 +877,21 @@ $('moreback').onclick=()=>morePage?openMore():closeMore();
 $('mgrid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openMore(b.dataset.open)};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('more').hidden)closeMore()});
 document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=true);
+// จัดหน้าแรกเอง: แต่ละส่วนอยู่หน้าแรกหรือในเมนูก็ได้ (จำไว้ในเครื่อง)
+const SECS=[['rcpt','ใบเสร็จรายวัน'],['list','รายการรายวัน'],['cats','สรุปตามหมวดหมู่'],['budget','งบรายหมวด'],['trend','กราฟ 6 เดือน'],['start','เงินตั้งต้น'],['settings','ชีตและการตั้งค่า']];
+const getHome=()=>{try{const v=JSON.parse(localStorage.getItem('pw-home'));if(Array.isArray(v))return v}catch(e){}return ['rcpt']};
+function applyLayout(){
+  const home=getHome();
+  SECS.forEach(([k])=>{const sec=document.querySelector(`[data-page="${k}"]`),item=document.querySelector(`[data-open="${k}"]`);
+    if(home.includes(k)){$('homeslot').appendChild(sec);sec.hidden=false;item.hidden=true}
+    else{$('more').appendChild(sec);sec.hidden=morePage!=k;item.hidden=false}});
+  $('layoutlist').innerHTML=SECS.map(([k,n])=>{const on=home.includes(k);return `<div class="bud" style="grid-template-columns:minmax(0,1fr) auto"><div>${n}<div class="n">${on?'อยู่หน้าแรก':'อยู่ในเมนูอื่น ๆ'}</div></div><button class="btn${on?' go':''}" data-lay="${k}" aria-pressed="${on}">${on?'หน้าแรก':'ในเมนู'}</button></div>`}).join('');
+  render();
+}
+$('layoutlist').onclick=e=>{const b=e.target.closest('[data-lay]');if(!b)return;const k=b.dataset.lay;let h=getHome();
+  h=h.includes(k)?h.filter(x=>x!=k):[...h,k];try{localStorage.setItem('pw-home',JSON.stringify(h))}catch(err){}
+  applyLayout();toast(h.includes(k)?'ย้ายไปหน้าแรกแล้ว':'ย้ายเข้าเมนูแล้ว')};
+applyLayout();
 resetForm();renderCats();render();load();
 }
 </script>
