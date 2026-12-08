@@ -192,6 +192,12 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .more .start{margin:0 0 12px}
 .mitem b{font-weight:500}.mitem span{font-size:13px;opacity:.75}
 #morebtn{margin-left:auto}
+.mtog{margin-top:14px;width:100%;background:color-mix(in srgb,var(--card) 14%,transparent);color:var(--card)}
+#mbox{margin-top:14px;padding-top:12px;border-top:3px dotted color-mix(in srgb,var(--card) 35%,transparent)}
+.bal .daily{color:var(--card)}
+.icgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.icgrid .btn{padding:6px;min-height:44px}.icgrid svg{width:28px;height:28px}
+.icgrid .btn.on{background:var(--mid)}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -217,21 +223,30 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 </header>
 
 <section class="px bal">
-  <small>คงเหลือเดือนนี้</small>
-  <div class="big pix" id="balance">฿0</div>
-  <div class="meter" id="meter" title="ใช้ไปแล้ว"><div id="meterf" style="width:0"></div></div>
-  <div class="daily" id="daily" hidden></div>
+  <small id="daytitle">วันนี้</small>
+  <div class="big pix" id="dnet">฿0</div>
   <div class="io">
-    <div>รายรับ<b id="tin">0</b></div>
-    <div>รายจ่าย<b id="tout">0</b></div>
+    <div>รายรับวันนี้<b id="dtin">0</b></div>
+    <div>รายจ่ายวันนี้<b id="dtout">0</b></div>
+  </div>
+  <div class="daily" id="daily" hidden></div>
+  <button class="btn mtog" id="mtog" aria-expanded="false" aria-controls="mbox">ดูทั้งเดือน +</button>
+  <div id="mbox" hidden>
+    <small id="mtitle">คงเหลือเดือนนี้</small>
+    <div class="big pix" id="balance" style="font-size:clamp(18px,5.5vw,26px)">฿0</div>
+    <div class="meter" id="meter" title="ใช้ไปแล้ว"><div id="meterf" style="width:0"></div></div>
+    <div class="io">
+      <div>รายรับเดือนนี้<b id="tin">0</b></div>
+      <div>รายจ่ายเดือนนี้<b id="tout">0</b></div>
+    </div>
   </div>
 </section>
 
 <section class="px" id="formbox">
   <h2 id="ftitle">บันทึกรายการใหม่</h2>
   <div class="tabs">
-    <button class="btn on ex" data-t="ex" id="tex">รายจ่าย</button>
     <button class="btn" data-t="in" id="tinb">รายรับ</button>
+    <button class="btn on ex" data-t="ex" id="tex">รายจ่าย</button>
   </div>
   <label for="amt">จำนวนเงิน (บาท)</label>
   <input class="in" id="amt" inputmode="decimal" placeholder="0" autocomplete="off">
@@ -268,17 +283,37 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 <div class="mgrid" id="mgrid">
   <button class="btn mitem" data-open="layout"><b>จัดหน้าแรก</b><span>เลือกเองว่าส่วนไหนอยู่หน้าแรก ส่วนไหนอยู่ในเมนู</span></button>
   <button class="btn mitem" data-open="rcpt"><b>ใบเสร็จรายวัน</b><span>ใบเสร็จของแต่ละวัน ดาวน์โหลดรูป</span></button>
+  <button class="btn mitem" data-open="catset"><b>หมวดหมู่</b><span>เพิ่มหมวดของคุณเอง พร้อมเลือกไอคอน</span></button>
   <button class="btn mitem" data-open="list"><b>รายการรายวัน</b><span>ดู แก้ไข หรือลบรายการ</span></button>
   <button class="btn mitem" data-open="cats"><b>สรุปตามหมวดหมู่</b><span>วงกลมสัดส่วนรายจ่าย/รายรับ</span></button>
   <button class="btn mitem" data-open="trend"><b>กราฟ 6 เดือน</b><span>เทียบรายรับรายจ่ายย้อนหลัง</span></button>
   <button class="btn mitem" data-open="budget"><b>งบรายหมวด</b><span>ตั้งงบและดูเปอร์เซ็นต์ที่ใช้</span></button>
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
+  <button class="btn mitem" data-open="backup"><b>สำรองข้อมูล</b><span>ดาวน์โหลดรายการทั้งหมดเป็นไฟล์</span></button>
   <button class="btn mitem" data-open="settings"><b>ชีตและการตั้งค่า</b><span>Google Sheets, แจ้งเตือน, สลิปอัตโนมัติ</span></button>
 </div>
 <section class="px" data-page="layout" data-fixed>
   <h2>จัดหน้าแรก</h2>
   <p class="note" style="margin-top:-6px">ยอดคงเหลือและการบันทึกรายการอยู่หน้าแรกเสมอ ส่วนอื่นเลือกได้ตามนี้</p>
   <div id="layoutlist"></div>
+</section>
+<section class="px" data-page="catset" data-fixed>
+  <h2>หมวดหมู่</h2>
+  <p class="note" style="margin-top:-6px">หมวดที่เพิ่มเองจะขึ้นในหน้าบันทึก งบรายหมวด และใบเสร็จ</p>
+  <div class="tabs" style="margin-bottom:10px"><button class="btn" data-ct="in" id="ctin">รายรับ</button><button class="btn" data-ct="ex" id="ctex">รายจ่าย</button></div>
+  <label for="cname">ชื่อหมวดใหม่</label>
+  <input class="in" id="cname" maxlength="20" placeholder="เช่น ค่าเทอม, ของเล่นแมว">
+  <label style="margin-top:10px;display:block">เลือกไอคอน</label>
+  <div class="icgrid" id="icgrid"></div>
+  <div class="acts" style="margin-top:12px"><button class="btn go" id="cadd">เพิ่มหมวด</button></div>
+  <h3 style="margin:18px 0 6px">หมวดที่เพิ่มไว้</h3>
+  <div id="clist"></div>
+</section>
+<section class="px" data-page="backup">
+  <h2>สำรองข้อมูล</h2>
+  <p class="note" style="margin-top:-6px">ข้อมูลทั้งหมดอยู่ใน Google Sheets อยู่แล้ว ปุ่มนี้ดาวน์โหลดสำเนาเก็บไว้อีกชุด (เปิดด้วย Excel หรือ Google Sheets ได้)</p>
+  <div class="acts"><button class="btn go" id="bkcsv">ดาวน์โหลดไฟล์สำรอง (.csv)</button></div>
+  <p class="note" id="bkinfo"></p>
 </section>
 <section class="px" data-page="list">
   <h2>รายการรายวัน</h2>
@@ -343,11 +378,30 @@ coin:["..1111..",".122221.","12212221","12212221","12212221","12212221",".122221
 tag:["....1111","...12221","..122211",".1222221","12222221",".122221.","..1221..","...11..."],
 star:["...11...","...11...","11122111",".122221.","..1221..",".122221.",".11..11.","........"],
 smoke:["......1.",".....1..","......1.","........","11111111","12222111","11111111","........"],
-box:["........","11111111","12222221","11111111","12211221","12222221","11111111","........"]};
+box:["........","11111111","12222221","11111111","12211221","12222221","11111111","........"],
+gift:["..1..1..","...11...","11111111","12211221","11111111",".122122.",".122122.",".111111."],
+pet:["........",".1....1.","121..121",".1.11.1.","..1221..",".122221.",".122221.","..1111.."],
+phone:["..1111..",".122221.",".122221.",".122221.",".122221.",".122221.",".112211.","..1111.."],
+book:["........","11111111","12221221","12221221","12221221","12221221","11111111","........"],
+coffee:[".1.1....","..1.1...","........","1111111.","1222221.","12222211","1222221.",".11111.."],
+fuel:[".1111...",".1221.1.",".1221..1",".1111..1",".1221.11",".1221.1.",".1221...","111111.."],
+plane:["...11...","...11...","..1221..","11122111","11122111","...11...","..1111..","........"],
+baby:["..1111..",".122221.","12122121","12222221","12211221",".122221.","..1111..","........"]};
+// หมวดที่ผู้ใช้เพิ่มเอง {t,k,n,i}
+const ICONS=['food','ride','home','shop','game','care','smoke','coin','tag','star','gift','pet','phone','book','coffee','fuel','plane','baby','box'];
+let customCats=[];try{customCats=JSON.parse(localStorage.getItem('pw-cats')||'[]')||[]}catch(e){}
+const ICON={};
 const CATS={ex:[["food","อาหาร"],["ride","เดินทาง"],["home","บ้าน/บิล"],["shop","ช้อปปิ้ง"],["game","บันเทิง"],["care","สุขภาพ"],["smoke","บุหรี่"],["box","อื่น ๆ"]],
 in:[["coin","เงินเดือน"],["tag","ขายของ"],["star","งานเสริม"],["box","อื่น ๆ"]]};
-const sprite=k=>{const p=SP[k]||SP.box;let r='';p.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!='.')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c=='1'?'var(--ink)':'var(--mid)'}"/>`}));return `<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const sprite=k=>{const p=SP[k]||SP[ICON[k]]||SP.box;let r='';p.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!='.')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c=='1'?'var(--ink)':'var(--mid)'}"/>`}));return `<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
 const CCOL={ex:{food:0,ride:3,home:1,shop:4,game:2,care:5,smoke:7,box:6},in:{coin:1,tag:2,star:3,box:6}};
+const BASE={ex:CATS.ex.slice(),in:CATS.in.slice()};
+function rebuildCats(){
+  ['ex','in'].forEach(t=>{const base=BASE[t].filter(c=>c[0]!='box'),mine=customCats.filter(c=>c.t==t);
+    CATS[t]=[...base,...mine.map(c=>[c.k,c.n]),['box','อื่น ๆ']];
+    mine.forEach((c,i)=>{ICON[c.k]=c.i;CCOL[t][c.k]=(i*3+2)%8})});
+}
+rebuildCats();
 const ccol=(t,k)=>'var(--c'+((CCOL[t]||{})[k]??6)+')';
 const catName=(t,k)=>(CATS[t].find(c=>c[0]==k)||[k,'อื่น ๆ'])[1];
 const fmt=n=>'฿'+Math.round(n).toLocaleString('th-TH');
@@ -389,7 +443,8 @@ const status=t=>{$('sheetstate').textContent=t};
 async function load(){
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;openMore('settings');return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
-  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.catmap&&typeof r.catmap=='object'){catmap={...r.catmap,...catmap};try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}if(Object.keys(catmap).length>Object.keys(r.catmap).length)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
+  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(Array.isArray(r.cats)){if(r.cats.length){customCats=r.cats;try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}rebuildCats();renderCats()}else if(customCats.length)saveCats()}
+    if(r.catmap&&typeof r.catmap=='object'){catmap={...r.catmap,...catmap};try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}if(Object.keys(catmap).length>Object.keys(r.catmap).length)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
     if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
@@ -434,7 +489,7 @@ function renderReceipts(){
 }
 function renderCats(){
   if(!CATS[type].some(c=>c[0]==cat))cat=CATS[type][0][0];
-  $('cats').innerHTML=CATS[type].map(([k,n])=>`<button class="btn cat${k==cat?' on':''}" data-k="${k}">${sprite(k)}<span>${n}</span></button>`).join('');
+  $('cats').innerHTML=CATS[type].map(([k,n])=>`<button class="btn cat${k==cat?' on':''}" data-k="${k}">${sprite(k)}<span>${n}</span></button>`).join('')+`<button class="btn cat" data-add="1" aria-label="เพิ่มหมวดหมู่"><span class="pix" style="font-size:20px">+</span><span>เพิ่มหมวด</span></button>`;
   $('tex').className='btn'+(type=='ex'?' on ex':'');$('tinb').className='btn'+(type=='in'?' on':'');
 }
 // วันนี้ใช้ได้อีกเท่าไหร่: แบ่งงบ (หรือยอดคงเหลือ ถ้ายังไม่ตั้งงบ) เท่าๆ กันในวันที่เหลือของเดือน
@@ -452,6 +507,7 @@ function renderDaily(mt,B){
     allow>=0?`วันนี้ใช้ได้อีก <b>${fmt(allow)}</b><small>จาก${src} เฉลี่ยวันละ ${fmt(per)} อีก ${left} วัน</small>`:
     `วันนี้ใช้เกินไป <b>${fmt(-allow)}</b><small>จาก${src} ควรใช้วันละ ${fmt(per)} อีก ${left} วัน</small>`;
 }
+let mOpen=false;try{mOpen=localStorage.getItem('pw-mopen')=='1'}catch(e){}
 function render(){
   $('mlabel').textContent=MTH[view.getMonth()]+' '+(view.getFullYear()+543);
   const mt=tx.filter(x=>mkey(x.d)==curKey());
@@ -462,6 +518,12 @@ function render(){
   const used=pool>0?Math.min(100,O/pool*100):(O>0?100:0);$('meterf').style.width=used+'%';$('meter').classList.toggle('low',used>=80);
   $('meter').title='ใช้ไปแล้ว '+Math.round(used)+'%';$('tin').textContent=fmt(I);$('tout').textContent=fmt(O);
   renderDaily(mt,B);
+  {const td=iso(new Date()),dx=tx.filter(x=>x.d==td),dI=dx.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),dO=dx.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0),net=dI-dO;
+   $('daytitle').textContent='วันนี้ '+toDMY(td);$('dnet').textContent=(net<0?'-':net>0?'+':'')+fmt(Math.abs(net));
+   $('dtin').textContent=fmt(dI);$('dtout').textContent=fmt(dO);
+   const other=curKey()!=td.slice(0,7),open=other||mOpen;$('mbox').hidden=!open;$('mtog').hidden=other;
+   $('mtog').textContent=open?'ซ่อนยอดทั้งเดือน -':'ดูทั้งเดือน +';$('mtog').setAttribute('aria-expanded',open);
+   $('mtitle').textContent='คงเหลือ'+(other?' '+$('mlabel').textContent:'เดือนนี้')}
   const by={};mt.filter(x=>x.t==sumT).forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
   const tot=sumT=='ex'?O:I,rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $('bars').innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar">${sprite(k)}<div><i class="sw" style="background:${ccol(sumT,k)}"></i>${catName(sumT,k)} <span style="color:var(--mute);font-size:13px">${Math.round(v/tot*100)}%</span><div class="track"><div class="fill" style="width:${v/tot*100}%;background:${ccol(sumT,k)}"></div></div></div><span class="num">${fmt(v)}</span></div>`).join(''):`<p class="empty">ยังไม่มี${sumT=='ex'?'รายจ่าย':'รายรับ'}เดือนนี้</p>`;
@@ -504,7 +566,7 @@ function resetForm(){editing=null;$('amt').value='';$('memo').value='';setDate(i
 
 $('tex').onclick=()=>{type='ex';renderCats()};$('tinb').onclick=()=>{type='in';renderCats()};
 $('sex').onclick=()=>{sumT='ex';render()};$('sin').onclick=()=>{sumT='in';render()};
-$('cats').onclick=e=>{const b=e.target.closest('.cat');if(b){cat=b.dataset.k;renderCats()}};
+$('cats').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;if(b.dataset.add){catT=type;openMore('catset');return}cat=b.dataset.k;renderCats()};
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
 $('save').onclick=()=>{
   const a=parseFloat($('amt').value.replace(/,/g,''));
@@ -862,9 +924,10 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=localStorage.getItem(key)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
+const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
+  if(page=='catset'){catDel=null;setTimeout(renderCatSet)}
   if(page&&!$('more').contains(document.querySelector(`[data-page="${page}"]`))){closeMore();document.querySelector(`[data-page="${page}"]`).scrollIntoView({behavior:'smooth'});return}
   morePage=page||null;$('more').hidden=false;document.body.style.overflow='hidden';
   $('mgrid').hidden=!!morePage;$('moretitle').textContent=morePage?MORE_T[morePage]:'เมนูอื่น ๆ';
@@ -878,7 +941,7 @@ $('mgrid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openMore(b.d
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('more').hidden)closeMore()});
 document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=true);
 // จัดหน้าแรกเอง: แต่ละส่วนอยู่หน้าแรกหรือในเมนูก็ได้ (จำไว้ในเครื่อง)
-const SECS=[['rcpt','ใบเสร็จรายวัน'],['list','รายการรายวัน'],['cats','สรุปตามหมวดหมู่'],['budget','งบรายหมวด'],['trend','กราฟ 6 เดือน'],['start','เงินตั้งต้น'],['settings','ชีตและการตั้งค่า']];
+const SECS=[['rcpt','ใบเสร็จรายวัน'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['cats','สรุปตามหมวดหมู่'],['budget','งบรายหมวด'],['trend','กราฟ 6 เดือน'],['start','เงินตั้งต้น'],['settings','ชีตและการตั้งค่า']];
 const getHome=()=>{try{const v=JSON.parse(localStorage.getItem('pw-home'));if(Array.isArray(v))return v}catch(e){}return ['rcpt']};
 function applyLayout(){
   const home=getHome();
@@ -891,6 +954,39 @@ function applyLayout(){
 $('layoutlist').onclick=e=>{const b=e.target.closest('[data-lay]');if(!b)return;const k=b.dataset.lay;let h=getHome();
   h=h.includes(k)?h.filter(x=>x!=k):[...h,k];try{localStorage.setItem('pw-home',JSON.stringify(h))}catch(err){}
   applyLayout();toast(h.includes(k)?'ย้ายไปหน้าแรกแล้ว':'ย้ายเข้าเมนูแล้ว')};
+// ยอดทั้งเดือนแบบพับ/ขยาย
+$('mtog').onclick=()=>{mOpen=!mOpen;try{localStorage.setItem('pw-mopen',mOpen?'1':'0')}catch(e){}render()};
+// จัดการหมวดหมู่ที่เพิ่มเอง
+let catT='ex',catIcon='gift',catDel=null;
+function saveCats(){try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}
+  if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catsset',cats:customCats})}).catch(()=>{})}
+function renderCatSet(){
+  $('ctin').className='btn'+(catT=='in'?' on':'');$('ctex').className='btn'+(catT=='ex'?' on ex':'');
+  $('icgrid').innerHTML=ICONS.map(i=>`<button class="btn${i==catIcon?' on':''}" data-ic="${i}" aria-label="ไอคอน ${i}" aria-pressed="${i==catIcon}">${sprite(i)}</button>`).join('');
+  $('clist').innerHTML=customCats.length?customCats.map(c=>`<div class="bud">${sprite(c.k)}<div><div>${esc(c.n)}</div><div class="n">${c.t=='in'?'รายรับ':'รายจ่าย'}</div></div><button class="btn" data-cdel="${c.k}">${catDel==c.k?'ยืนยันลบ':'ลบ'}</button></div>${catDel==c.k?'<p class="warn" style="margin:4px 0 8px">รายการเดิมในหมวดนี้จะกลายเป็น "อื่น ๆ" กดยืนยันลบอีกครั้ง</p>':''}`).join(''):'<p class="empty">ยังไม่มีหมวดที่เพิ่มเอง</p>';
+}
+$('more').addEventListener('click',e=>{
+  const ct=e.target.closest('[data-ct]');if(ct){catT=ct.dataset.ct;renderCatSet();return}
+  const ic=e.target.closest('[data-ic]');if(ic){catIcon=ic.dataset.ic;renderCatSet();return}
+  const dl=e.target.closest('[data-cdel]');if(dl){const k=dl.dataset.cdel;if(catDel!=k){catDel=k;renderCatSet();return}
+    customCats=customCats.filter(c=>c.k!=k);catDel=null;rebuildCats();saveCats();renderCatSet();renderCats();render();toast('ลบหมวดแล้ว');return}
+});
+$('cadd').onclick=()=>{const n=$('cname').value.trim();if(!n){toast('ตั้งชื่อหมวดก่อนนะ');return}
+  if(CATS[catT].some(c=>c[1]==n)){toast('มีหมวดชื่อนี้อยู่แล้ว');return}
+  if(customCats.length>=40){toast('เพิ่มได้สูงสุด 40 หมวด');return}
+  let k;do{k='u'+Array.from({length:5},()=>'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random()*26)]).join('')}while(customCats.some(c=>c.k==k));
+  customCats.push({t:catT,k,n,i:catIcon});rebuildCats();saveCats();
+  $('cname').value='';type=catT;cat=k;renderCats();renderCatSet();render();toast('เพิ่มหมวด "'+n+'" แล้ว');
+};
+// สำรองข้อมูลเป็นไฟล์ CSV
+$('bkcsv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['วันที่','ประเภท','หมวดหมู่','จำนวนเงิน','โน้ต','เวลาบันทึก']].concat([...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id).map(x=>{const t=new Date(x.id);
+    return [toDMY(x.d),x.t=='in'?'รายรับ':'รายจ่าย',catName(x.t,x.c),x.a,x.n||'',x.id>1e12?String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):'']}));
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='กระเป๋าพิกเซล-'+iso(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('bkinfo').textContent='สร้างไฟล์แล้ว '+tx.length+' รายการ';
+};
 applyLayout();
 resetForm();renderCats();render();load();
 }
