@@ -65,6 +65,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 box-shadow:inset 0 0 0 3px var(--ink)}
 #amt{font-family:"Press Start 2P";font-size:18px}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nchip{padding:6px 10px;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nchip.on{background:var(--ink);color:var(--bg)}
 .cat{display:grid;justify-items:center;gap:4px;padding:10px 4px;font-size:14px}
 .cat svg{width:32px;height:32px;image-rendering:pixelated}
 .cat.on{background:var(--mid);color:#fff}
@@ -256,6 +259,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
     <div><label for="dtxt">วันที่ (วว/ดด/ปปปป)</label><div class="dwrap"><input class="in" id="dtxt" inputmode="numeric" placeholder="วว/ดด/ปปปป" maxlength="10" autocomplete="off"><span class="calw"><span class="btn cal" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" width="20" height="20" aria-hidden="true"><path d="M0 1h8v7H0z" fill="currentColor"/><path d="M1 3h6v4H1z" fill="var(--soft)"/><path d="M2 0h1v2H2zM5 0h1v2H5z" fill="currentColor"/><path d="M2 4h1v1H2zM4 4h1v1H4z" fill="currentColor"/></svg></span><input type="date" id="date" class="dnat" aria-label="เลือกวันที่จากปฏิทิน"></span></div></div>
     <div><label for="memo">โน้ต</label><input class="in" id="memo" placeholder="เช่น ข้าวมันไก่" maxlength="60"></div>
   </div>
+  <div class="nchips" id="nchips" hidden></div>
   <div style="margin-top:16px"><button class="btn go" id="save">บันทึก</button></div>
   <div style="margin-top:10px"><button class="btn" id="slipbtn">เลือกสลิปจากอัลบั้ม</button><input type="file" id="slipfile" accept="image/*" hidden></div>
   <div class="acts" id="editacts" hidden>
@@ -493,11 +497,20 @@ const HINT={ex:{food:'ข้าวมันไก่',ride:'ค่าน้ำ�
 const IHINT={food:'ข้าวมันไก่',ride:'ค่ารถ',home:'ค่าไฟ',shop:'ของใช้',game:'ตั๋วหนัง',care:'นม, วิตามิน',smoke:'บุหรี่',coin:'เงินเข้า',tag:'ขายของ',star:'งานเสริม',
   gift:'ของขวัญวันเกิด',pet:'อาหารแมว',phone:'ค่าโทรศัพท์',book:'หนังสือ, ค่าเรียน',coffee:'กาแฟเย็น',fuel:'เติมน้ำมัน',plane:'ตั๋วเครื่องบิน',baby:'ผ้าอ้อม, นมผง',box:'อื่น ๆ'};
 const noteHint=(t,k)=>{const h=(HINT[t]||{})[k]||IHINT[ICON[k]];if(h)return 'เช่น '+h;const c=(CATS[t]||[]).find(x=>x[0]==k);return c?'เช่น '+c[1]:'เช่น ข้าวมันไก่'};
+// โน้ตที่ใช้บ่อยในหมวดนี้ (นับจากรายการที่เคยบันทึก ใหม่ ๆ มีน้ำหนักมากกว่า) กดแล้วใส่ให้เลย
+function topNotes(t,c,n){
+  const m={};tx.forEach((x,i)=>{if(x.t!=t||x.c!=c)return;const v=(x.n||'').trim();if(!v||/^สลิป/.test(v))return;
+    const k=v.toLowerCase();(m[k]=m[k]||{v,s:0}).s+=1+i/(tx.length||1)});
+  return Object.values(m).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.v)}
+function renderChips(){
+  const el=$('nchips');if(!el)return;const L=topNotes(type,cat,6),cur=$('memo').value.trim();
+  el.hidden=!L.length;el.innerHTML=L.map(v=>`<button type="button" class="btn nchip${v==cur?' on':''}" data-note="${esc(v)}">${esc(v)}</button>`).join('');
+}
 function renderCats(){
   if(!CATS[type].some(c=>c[0]==cat))cat=CATS[type][0][0];
   $('cats').innerHTML=CATS[type].map(([k,n])=>`<button class="btn cat${k==cat?' on':''}" data-k="${k}">${sprite(k)}<span>${n}</span></button>`).join('')+`<button class="btn cat" data-add="1" aria-label="เพิ่มหมวดหมู่"><span class="pix" style="font-size:20px">+</span><span>เพิ่มหมวด</span></button>`;
   $('tex').className='btn'+(type=='ex'?' on ex':'');$('tinb').className='btn'+(type=='in'?' on':'');
-  $('memo').placeholder=noteHint(type,cat);
+  $('memo').placeholder=noteHint(type,cat);renderChips();
 }
 // วันนี้ใช้ได้อีกเท่าไหร่: แบ่งงบ (หรือยอดคงเหลือ ถ้ายังไม่ตั้งงบ) เท่าๆ กันในวันที่เหลือของเดือน
 function renderDaily(mt,B){
@@ -516,6 +529,7 @@ function renderDaily(mt,B){
 }
 let mOpen=false;try{mOpen=localStorage.getItem('pw-mopen')=='1'}catch(e){}
 function render(){
+  renderChips();
   $('mlabel').textContent=MTH[view.getMonth()]+' '+(view.getFullYear()+543);
   const mt=tx.filter(x=>mkey(x.d)==curKey());
   const I=mt.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),O=mt.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0);
@@ -569,10 +583,12 @@ function renderList(mt){
   const tot=`<div class="ltot"><span>รับ <b class="plus">+${fmt(I)}</b></span><span>จ่าย <b class="minus">-${fmt(O)}</b></span></div>`;
   $('list').innerHTML=nav+tot+gs.map(([k,g])=>`<div class="catrow${openCat==k?' open':''}" data-ck="${k}" role="button" tabindex="0" aria-expanded="${openCat==k}">${sprite(g.c)}<div><div>${catName(g.t,g.c)}</div><div class="n">${g.xs.length} รายการ</div></div><span class="num ${g.t=='ex'?'minus':'plus'}">${g.t=='ex'?'-':'+'}${fmt(g.a)}</span></div>`+(openCat==k?`<div class="catitems">${g.xs.map(itemRow).join('')}</div>`:'')).join('');
 }
-function resetForm(){editing=null;$('amt').value='';$('memo').value='';setDate(iso(new Date()));$('ftitle').textContent='บันทึกรายการใหม่';$('save').textContent='บันทึก';$('editacts').hidden=true;$('del').textContent='ลบรายการนี้';$('del').dataset.sure=''}
+function resetForm(){editing=null;$('amt').value='';$('memo').value='';setDate(iso(new Date()));$('ftitle').textContent='บันทึกรายการใหม่';$('save').textContent='บันทึก';$('editacts').hidden=true;$('del').textContent='ลบรายการนี้';$('del').dataset.sure='';renderChips()}
 
 $('tex').onclick=()=>{type='ex';renderCats()};$('tinb').onclick=()=>{type='in';renderCats()};
 $('sex').onclick=()=>{sumT='ex';render()};$('sin').onclick=()=>{sumT='in';render()};
+$('nchips').onclick=e=>{const b=e.target.closest('[data-note]');if(!b)return;const m=$('memo');m.value=m.value.trim()==b.dataset.note?'':b.dataset.note;renderChips()};
+$('memo').addEventListener('input',renderChips);
 $('cats').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;if(b.dataset.add){catT=type;openMore('catset');return}cat=b.dataset.k;renderCats()};
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
 $('save').onclick=()=>{
