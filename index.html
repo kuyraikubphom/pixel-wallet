@@ -1126,7 +1126,7 @@ async function sysNotify(msg){
 }
 const notifLabel=()=>{$('notif').textContent=notifOn()&&window.Notification&&Notification.permission=='granted'?'ปิดแจ้งเตือนบนโทรศัพท์':'เปิดแจ้งเตือนบนโทรศัพท์'};
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
-  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data&&e.data.receipt;if(!d)return;
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.luck){window.__openLuck&&window.__openLuck();return}const d=e.data&&e.data.receipt;if(!d)return;
     if(!busy&&!timer&&K){pendingR=d;load()}else openReceipt(d)})}
 const VAPID='BP_IsliZUauX7RvrhDh_yOGhjm0yTYwfneg-NxJItr-owXXEKYzVRISfS29UHkrrtew2PkfNXZOq7YEPgexTDBE';
 const u8=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');b+='==='.slice((b.length+3)%4);return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
@@ -1343,7 +1343,7 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
     x.fillText('สีเสื้อตามตารางมหาทักษา ปี 2569 · เลขนำโชคสุ่มเพื่อความสนุก',W/2,ny+330);
     return new Promise(ok=>c.toBlob(b=>ok(b),'image/png'));
   }
-  g('lshare').onclick=async()=>{
+  const share=async()=>{
     const b=await draw();if(!b)return;
     const d=window.__luck.date,name='ดวงวันนี้-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.png',url=URL.createObjectURL(b);
     let file=null;try{file=new File([b],name,{type:'image/png'});if(!(navigator.canShare&&navigator.canShare({files:[file]})))file=null}catch(e){file=null}
@@ -1357,6 +1357,10 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
       if(e.target.closest('[data-share]')&&file){try{await navigator.share({files:[file]})}catch(err){}}};
     document.body.appendChild(ov);
   };
+  g('lshare').onclick=share;
+  window.__openLuck=()=>{const d=g('luckd');if(d)d.open=true;g('luck').scrollIntoView({block:'start'});share()};
+  const q=new URLSearchParams(location.search);
+  if(q.get('luck')){q.delete('luck');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}setTimeout(window.__openLuck,600)}
 })();
 </script>
 </body>
