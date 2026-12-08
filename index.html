@@ -260,29 +260,22 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
   <div class="rcpts" id="rcpts"></div>
 </section>
-
-
-
-
-
-
-
-<details class="px fold" data-fold="list">
-  <summary><h2>รายการรายวัน</h2></summary>
-  <div id="list"></div>
-</details>
-
-
 </div>
 <div class="more" id="more" hidden role="dialog" aria-modal="true" aria-labelledby="moretitle">
 <div class="mbar"><button class="btn" id="moreback">&lt; กลับ</button><h2 id="moretitle">เมนูอื่น ๆ</h2></div>
 <div class="mgrid" id="mgrid">
+  <button class="btn mitem" data-open="list"><b>รายการรายวัน</b><span>ดู แก้ไข หรือลบรายการ</span></button>
   <button class="btn mitem" data-open="cats"><b>สรุปตามหมวดหมู่</b><span>วงกลมสัดส่วนรายจ่าย/รายรับ</span></button>
   <button class="btn mitem" data-open="trend"><b>กราฟ 6 เดือน</b><span>เทียบรายรับรายจ่ายย้อนหลัง</span></button>
   <button class="btn mitem" data-open="budget"><b>งบรายหมวด</b><span>ตั้งงบและดูเปอร์เซ็นต์ที่ใช้</span></button>
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
   <button class="btn mitem" data-open="settings"><b>ชีตและการตั้งค่า</b><span>Google Sheets, แจ้งเตือน, สลิปอัตโนมัติ</span></button>
 </div>
+<section class="px" data-page="list">
+  <h2>รายการรายวัน</h2>
+  <p class="note" style="margin-top:-6px">แตะหมวดเพื่อดูรายการ แล้วแตะรายการเพื่อแก้ราคา โน้ต หรือลบ</p>
+  <div id="list"></div>
+</section>
 <section class="px" data-page="cats">
   <h2>สรุปตามหมวดหมู่</h2>
   <div class="tabs" style="margin-bottom:12px">
@@ -860,7 +853,7 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=localStorage.getItem(key)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
+const MORE_T={list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
   morePage=page||null;$('more').hidden=false;document.body.style.overflow='hidden';
