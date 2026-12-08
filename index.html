@@ -688,7 +688,7 @@ const OWNER=!!K&&API===DEF_API; // เจ้าของแอป (ใช้ไ�
 
 /* ---------- แพ็กเกจ: เริ่มต้น / Pro / Premium / ธีม  ตรวจรหัสปลดล็อกด้วยลายเซ็นดิจิทัล (ปลอมไม่ได้) ---------- */
 const LIC_PUB='BOAl-ds4-RvC6Mp0XsChT6HjNZRmZnusyzsNv12oGjwZNz3toqapo5s1OqIUfPUs47DHdSv5iKKE8d-jUWM7-1U';
-const TRIAL_MAX=30, BUY_URL='', THEMES=[['mu-sand','ดินเผา'],['mu-sage','เขียวเสจ'],['mu-rose','ชมพูฝุ่น'],['mu-sky','ฟ้าหมอก'],['mu-ochre','ขมิ้น'],['2026','2026 กระจกใส'],['pixel','พิกเซล']];
+const TRIAL_MAX=30, BUY_URL='https://lin.ee/vvTXXM1', THEMES=[['mu-sand','ดินเผา'],['mu-sage','เขียวเสจ'],['mu-rose','ชมพูฝุ่น'],['mu-sky','ฟ้าหมอก'],['mu-ochre','ขมิ้น'],['2026','2026 กระจกใส'],['pixel','พิกเซล']];
 const PLAN_T={none:'ทดลองใช้',starter:'เริ่มต้น',pro:'Pro',premium:'Premium',owner:'เจ้าของแอป'};
 let ENT={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sand']),all:OWNER,names:[],exp:null};
 const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -735,7 +735,7 @@ function upsell(need,what){
     <div><b>Pro ฿249</b><small>ตลอดชีพ · อ่านสลิป, Google Sheets, การ์ดลงสตอรี่, งบรายหมวด, ใบเสร็จ</small></div>
     <div><b>Premium ฿490/ปี</b><small>ทุกอย่างใน Pro + ใช้ได้ทุกธีม</small></div>
     <div><b>ธีมแยก ฿59</b><small>ซื้อทีละธีม ใช้ได้ตลอด · สั่งทำธีม ฿300</small></div></div>
-    ${BUY_URL?`<a class="btn go" href="${BUY_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">ติดต่อซื้อ</a>`:'<p class="note" style="margin:0">ติดต่อซื้อได้ที่เพจสายมู01 แล้วรับลิงก์ปลดล็อกมาเปิดในแอปนี้</p>'}
+    ${BUY_URL?`<a class="btn go" href="${BUY_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">ซื้อผ่าน LINE สายมู01</a>`:'<p class="note" style="margin:0">ติดต่อซื้อได้ที่เพจสายมู01 แล้วรับลิงก์ปลดล็อกมาเปิดในแอปนี้</p>'}
     <div class="acts"><button class="btn" data-code>มีรหัสปลดล็อกแล้ว</button><button class="btn" data-close>ปิด</button></div></div>`;
   ov.onclick=e=>{if(e.target==ov||e.target.closest('[data-close]')){ov.remove();return}
     if(e.target.closest('[data-code]')){ov.remove();openMore('settings');setTimeout(()=>{$('licin').focus()},350)}};
@@ -1424,7 +1424,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796728113';
+const BUILD='b1796738906';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
