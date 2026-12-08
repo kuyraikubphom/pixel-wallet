@@ -487,10 +487,17 @@ function renderReceipts(){
       <div class="rtog"><button class="btn" data-rt="${d}" aria-expanded="${open}">${open?'ย่อ ▲':'ขยาย ▼'} (${xs.length} รายการ)</button><button class="btn" data-rj="${d}">ดาวน์โหลด JPEG</button></div>
       <span class="bar" aria-hidden="true">|| ||| | || ||| |</span></article>`}).join('');
 }
+// ตัวอย่างโน้ตจาง ๆ ในช่องโน้ต เปลี่ยนตามหมวดที่เลือก
+const HINT={ex:{food:'ข้าวมันไก่',ride:'ค่าน้ำมัน, ค่าวิน',home:'ค่าไฟ, ค่าเน็ต',shop:'เสื้อยืด, ของใช้ในบ้าน',game:'ตั๋วหนัง, เติมเกม',care:'นม, วิตามิน',smoke:'บุหรี่ 1 ซอง',box:'ค่าจอดรถ'},
+  in:{coin:'เงินเดือน, โบนัส',tag:'ขายของมือสอง',star:'ค่าจ้างตัดต่อคลิป',box:'เงินคืนจากเพื่อน'}};
+const IHINT={food:'ข้าวมันไก่',ride:'ค่ารถ',home:'ค่าไฟ',shop:'ของใช้',game:'ตั๋วหนัง',care:'นม, วิตามิน',smoke:'บุหรี่',coin:'เงินเข้า',tag:'ขายของ',star:'งานเสริม',
+  gift:'ของขวัญวันเกิด',pet:'อาหารแมว',phone:'ค่าโทรศัพท์',book:'หนังสือ, ค่าเรียน',coffee:'กาแฟเย็น',fuel:'เติมน้ำมัน',plane:'ตั๋วเครื่องบิน',baby:'ผ้าอ้อม, นมผง',box:'อื่น ๆ'};
+const noteHint=(t,k)=>{const h=(HINT[t]||{})[k]||IHINT[ICON[k]];if(h)return 'เช่น '+h;const c=(CATS[t]||[]).find(x=>x[0]==k);return c?'เช่น '+c[1]:'เช่น ข้าวมันไก่'};
 function renderCats(){
   if(!CATS[type].some(c=>c[0]==cat))cat=CATS[type][0][0];
   $('cats').innerHTML=CATS[type].map(([k,n])=>`<button class="btn cat${k==cat?' on':''}" data-k="${k}">${sprite(k)}<span>${n}</span></button>`).join('')+`<button class="btn cat" data-add="1" aria-label="เพิ่มหมวดหมู่"><span class="pix" style="font-size:20px">+</span><span>เพิ่มหมวด</span></button>`;
   $('tex').className='btn'+(type=='ex'?' on ex':'');$('tinb').className='btn'+(type=='in'?' on':'');
+  $('memo').placeholder=noteHint(type,cat);
 }
 // วันนี้ใช้ได้อีกเท่าไหร่: แบ่งงบ (หรือยอดคงเหลือ ถ้ายังไม่ตั้งงบ) เท่าๆ กันในวันที่เหลือของเดือน
 function renderDaily(mt,B){
@@ -746,7 +753,7 @@ function fillEntry(ov,info,onSaved){
   const dupCheck=()=>{const a=parseFloat(f.querySelector('#sa').value.replace(/,/g,'')),d=fromDMY(f.querySelector('#sd').value);
     const dup=d&&a>0&&tx.some(x=>x.t==t&&x.d==d&&Math.abs(x.a-a)<0.005);const w=f.querySelector('#sdup');w.hidden=!dup;w.textContent=dup?'วันนั้นมีรายการยอดนี้อยู่แล้ว เช็กว่าไม่ได้บันทึกซ้ำ':''};
   dupCheck();f.addEventListener('input',dupCheck);
-  f.querySelector('#scats').onclick=e=>{const b=e.target.closest('[data-sk]');if(!b)return;scat=b.dataset.sk;f.querySelectorAll('[data-sk]').forEach(x=>x.classList.toggle('on',x==b))};
+  f.querySelector('#scats').onclick=e=>{const b=e.target.closest('[data-sk]');if(!b)return;scat=b.dataset.sk;f.querySelectorAll('[data-sk]').forEach(x=>x.classList.toggle('on',x==b));f.querySelector('#sn').placeholder=noteHint(t,scat)};
   const known=info.payee&&catmap[payeeKey(info.payee)];
   if(known&&CATS[t].some(c=>c[0]==known)){scat=known;f.querySelector(`[data-sk="${known}"]`).classList.add('on');const st=ov.querySelector('#sst');st.textContent+=' (เลือกหมวดเดิมของ '+info.payee+' ให้แล้ว)'}
   f.querySelector('#ssave').onclick=()=>{
