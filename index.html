@@ -285,6 +285,9 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 [data-skin="2026"] .icgrid .btn.on{background:var(--mid);color:#fff}
 [data-skin="2026"] #toast{border-radius:999px;background:var(--ink);color:var(--paper)}
 [data-skin="2026"] .warn{border-radius:12px}
+.logo{width:40px;height:40px;vertical-align:-8px;margin-right:10px;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ink)}
+[data-skin="2026"] .logo{image-rendering:auto;border-radius:12px;box-shadow:0 6px 16px -6px rgba(79,70,229,.7)}
+.skinpick img{width:48px;height:48px;image-rendering:pixelated}.skinpick .sk-26 img{image-rendering:auto;border-radius:14px}
 .skinpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .skinpick .btn{display:grid;gap:6px;justify-items:center;padding:12px 8px;min-height:96px}
 .skinpick i{display:block;width:100%;height:34px}
@@ -292,12 +295,12 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 .skinpick .sk-26 i{border-radius:12px;background:linear-gradient(135deg,#4f46e5,#7c3aed 50%,#db2777)}
 .skinpick .btn[aria-pressed=true]{outline:3px solid var(--mid);outline-offset:2px}
 </style>
-<script>/* ธีมหน้าตา: ?skin=2026 หรือที่เลือกไว้ในแอป */(function(){try{var q=new URLSearchParams(location.search).get('skin');if(q)localStorage.setItem('pw-skin',q=='pixel'?'':q);var k=localStorage.getItem('pw-skin')||'';if(k=='2026'){document.documentElement.dataset.skin='2026';var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap';document.head.appendChild(l);var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#4f46e5'}}catch(e){}})();</script>
+<script>/* ธีมหน้าตา: ?skin=2026 หรือที่เลือกไว้ในแอป */(function(){try{var q=new URLSearchParams(location.search).get('skin');if(q)localStorage.setItem('pw-skin',q=='pixel'?'':q);var k=localStorage.getItem('pw-skin')||'';if(k=='2026'){document.documentElement.dataset.skin='2026';var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap';document.head.appendChild(l);var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#4f46e5';var sw=function(sel,h){var e=document.querySelector(sel);if(e)e.href=h};sw('link[rel=icon]','icon-2026-192.png');sw('link[rel=apple-touch-icon]','apple-touch-icon-2026.png');sw('link[rel=manifest]','manifest-2026.json')}}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>กระเป๋าพิกเซล</h1>
+  <h1><img class="logo" id="logo" src="icon-192.png" alt="" width="40" height="40">กระเป๋าพิกเซล</h1>
   <button class="btn" id="morebtn" aria-haspopup="dialog" aria-controls="more">&#9776; อื่น ๆ</button>
   <div class="month">
     <button class="btn pix" id="prev" aria-label="เดือนก่อน">&lt;</button>
@@ -434,8 +437,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 <section class="px" data-page="settings">
   <h2>ธีมหน้าตาแอป</h2>
   <div class="skinpick" id="skinpick">
-    <button class="btn sk-px" data-skin="" aria-pressed="false"><i></i><span>พิกเซล (เดิม)</span></button>
-    <button class="btn sk-26" data-skin="2026" aria-pressed="false"><i></i><span>2026 กระจกใส</span></button>
+    <button class="btn sk-px" data-skin="" aria-pressed="false"><img src="icon-192.png" alt=""><span>พิกเซล (เดิม)</span></button>
+    <button class="btn sk-26" data-skin="2026" aria-pressed="false"><img src="icon-2026-192.png" alt=""><span>2026 กระจกใส</span></button>
   </div>
   <p class="note">เปลี่ยนแค่หน้าตา ข้อมูลและการทำงานเหมือนเดิมทุกอย่าง</p>
   <h2 style="margin-top:18px">Google Sheets</h2>
@@ -1141,6 +1144,7 @@ function renderSkin(){const k=document.documentElement.dataset.skin||'';document
 $('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}
   const u=new URL(location.href);u.searchParams.delete('skin');location.replace(u.toString())};
 renderSkin();
+if(document.documentElement.dataset.skin==='2026')$('logo').src='icon-2026-192.png';
 </script>
 </body>
 </html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset=".5" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".22" cy=".12" r=".7">
+      <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".86"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- ธนบัตรที่โผล่จากกระเป๋า -->
+  <rect x="150" y="118" width="220" height="110" rx="26" fill="#fff" opacity=".35" transform="rotate(-8 260 173)"/>
+  <!-- ตัวกระเป๋า (กระจกใส) -->
+  <rect x="96" y="170" width="320" height="226" rx="56" fill="url(#card)"/>
+  <rect x="96" y="170" width="320" height="226" rx="56" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="4"/>
+  <!-- ฝาพับ + เหรียญ -->
+  <rect x="286" y="238" width="160" height="92" rx="46" fill="#7c3aed"/>
+  <circle cx="378" cy="284" r="27" fill="url(#coin)"/>
+  <circle cx="378" cy="284" r="27" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>
+  <!-- กราฟเส้นขึ้น -->
+  <path d="M136 352 L184 316 L222 334 L268 288" fill="none" stroke="#7c3aed" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <circle cx="268" cy="288" r="12" fill="#db2777"/>
+</svg>
