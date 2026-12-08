@@ -387,11 +387,25 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 @keyframes mupop{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
 @keyframes mufade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#splash img,#splash p{animation:none}}
+
+/* แพ็กเกจ */
+.locked>*:not(h2):not(.lockcard){display:none!important}
+.lockcard{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px;border:2px dashed var(--mid);margin:6px 0}
+.mitem b[data-pro]:not([data-pro=""])::after{content:attr(data-pro);font-size:11px;margin-left:6px;padding:1px 6px;border:1px solid currentColor;vertical-align:2px}
+.plans{display:grid;gap:8px}.plans div{display:grid;gap:2px;padding:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.plans small{color:var(--mute);font-size:14px}
+:root[data-skin] .plans div,:root[data-skin] .lockcard{border-radius:14px}
+.planrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.planrow b{font-size:22px}.planrow small{color:var(--mute)}
+.chks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}.chk{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+.skinpick .btn.lk{opacity:.72}.skinpick .btn.lk span::after{content:" 🔒";}
+select.in{appearance:auto}
 </style>
 <script>/* ธีมหน้าตา: ?skin=... &logo=... หรือที่เลือกไว้ในแอป */(function(){try{
 var P=new URLSearchParams(location.search),q=P.get('skin'),lq=P.get('logo');
 if(q)localStorage.setItem('pw-skin',q=='pixel'?'':q);if(lq)localStorage.setItem('pw-logo',lq);
-var k=localStorage.getItem('pw-skin')||'',d=document.documentElement,F='https://fonts.googleapis.com/css2?family=';
+var raw=localStorage.getItem('pw-skin'),d=document.documentElement,F='https://fonts.googleapis.com/css2?family=';
+var own=!!(P.get('k')||localStorage.getItem('pw-k'))&&!(P.get('api')||localStorage.getItem('pw-api')),ent={};try{ent=JSON.parse(localStorage.getItem('pw-ent')||'{}')}catch(e){}
+var k=raw===null?(own?'':'mu-sand'):raw;
+if(!own&&!ent.all&&k!=='mu-sand'&&(ent.themes||[]).indexOf(k||'pixel')<0)k='mu-sand';
 var MU={'mu-sand':['#f6efe6','cat'],'mu-sage':['#f1f3ea','gourd'],'mu-rose':['#f8eeec','beads'],'mu-sky':['#eef2f6','fish'],'mu-ochre':['#f8f2e3','bag']};
 var ic=null,man=null,col=null,font=null;
 if(k=='2026'){ic=['icon-2026-192.png','apple-touch-icon-2026.png'];man='manifest-2026.json';col='#4f46e5';font=F+'Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap'}
@@ -499,7 +513,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <button class="btn mitem" data-open="budget"><b>งบรายหมวด</b><span>ตั้งงบและดูเปอร์เซ็นต์ที่ใช้</span></button>
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
   <button class="btn mitem" data-open="backup"><b>สำรองข้อมูล</b><span>ดาวน์โหลดรายการทั้งหมดเป็นไฟล์</span></button>
-  <button class="btn mitem" data-open="settings"><b>ชีตและการตั้งค่า</b><span>Google Sheets, แจ้งเตือน, สลิปอัตโนมัติ</span></button>
+  <button class="btn mitem" data-open="settings"><b>แพ็กเกจและการตั้งค่า</b><span>รหัสปลดล็อก ธีม Google Sheets แจ้งเตือน</span></button>
 </div>
 <section class="px" data-page="layout" data-fixed>
   <h2>จัดหน้าแรก</h2>
@@ -520,8 +534,8 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
 </section>
 <section class="px" data-page="backup">
   <h2>สำรองข้อมูล</h2>
-  <p class="note" style="margin-top:-6px">ข้อมูลทั้งหมดอยู่ใน Google Sheets อยู่แล้ว ปุ่มนี้ดาวน์โหลดสำเนาเก็บไว้อีกชุด (เปิดด้วย Excel หรือ Google Sheets ได้)</p>
-  <div class="acts"><button class="btn go" id="bkcsv">ดาวน์โหลดไฟล์สำรอง (.csv)</button></div>
+  <p class="note" id="bknote" style="margin-top:-6px">ข้อมูลทั้งหมดอยู่ใน Google Sheets อยู่แล้ว ปุ่มนี้ดาวน์โหลดสำเนาเก็บไว้อีกชุด (เปิดด้วย Excel หรือ Google Sheets ได้)</p>
+  <div class="acts"><button class="btn go" id="bkcsv">ดาวน์โหลดไฟล์สำรอง (.csv)</button><button class="btn" id="bkimp">นำเข้าจากไฟล์สำรอง</button><input type="file" id="bkfile" accept=".csv,text/csv" hidden></div>
   <p class="note" id="bkinfo"></p>
 </section>
 <section class="px" data-page="list">
@@ -556,7 +570,22 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ตั้งเงินตั้งต้นเดือนนี้เป็น 0">ตั้งเป็น 0</button></div>
 </section>
 <section class="px" data-page="settings">
-  <h2>ธีมหน้าตาแอป</h2>
+  <h2>แพ็กเกจของฉัน</h2>
+  <div id="planbox"></div>
+  <label for="licin" style="margin-top:10px">รหัสปลดล็อก</label>
+  <input class="in" id="licin" autocomplete="off" placeholder="วางรหัสหรือลิงก์ปลดล็อกที่ได้รับ">
+  <div class="acts"><button class="btn go" id="licok">ปลดล็อก</button><button class="btn" id="licbuy" type="button">ดูแพ็กเกจ</button></div>
+  <div id="adminbox" hidden style="margin-top:14px">
+    <h2>ออกรหัสปลดล็อกให้ลูกค้า</h2>
+    <p class="note" style="margin-top:-6px">เห็นเฉพาะเจ้าของแอป รหัสเซ็นที่เซิร์ฟเวอร์ของคุณ และจดประวัติไว้ในแท็บซ่อน _รหัสปลดล็อก</p>
+    <label for="adplan">แพ็กเกจ</label>
+    <select class="in" id="adplan"><option value="starter">เริ่มต้น ฿59 (ตลอดชีพ)</option><option value="pro">Pro ฿249 (ตลอดชีพ)</option><option value="premium">Premium ฿490 (1 ปี นับจากวันนี้)</option><option value="theme">ธีมแยก ฿59</option></select>
+    <label for="adname">ชื่อผู้ซื้อ (ขึ้นในแอปลูกค้า)</label><input class="in" id="adname" maxlength="40" placeholder="เช่น คุณแพรว">
+    <label>ธีมที่ให้ (ไม่บังคับ ยกเว้นธีมแยก)</label><div class="chks" id="adth"></div>
+    <div class="acts"><button class="btn go" id="adok">ออกรหัส</button></div>
+    <div id="adout" hidden><label for="adlink">ลิงก์ปลดล็อก ส่งให้ลูกค้ากดเปิด</label><input class="in" id="adlink" readonly><div class="acts"><button class="btn" id="adcopy">คัดลอก / แชร์</button></div></div>
+  </div>
+  <h2 style="margin-top:18px">ธีมหน้าตาแอป</h2>
   <div class="skinpick" id="skinpick">
     <button class="btn" data-skin="mu-sand" aria-pressed="false"><img src="mu/cat-sand-192.png" alt=""><span>ดินเผา</span></button>
     <button class="btn" data-skin="mu-sage" aria-pressed="false"><img src="mu/gourd-sage-192.png" alt=""><span>เขียวเสจ</span></button>
@@ -650,9 +679,91 @@ const firstKey=()=>[...tx.map(x=>mkey(x.d)),...Object.keys(starts)].sort()[0];
 // เงินตั้งต้นของแต่ละเดือน: ใช้ค่าที่ตั้งเองถ้ามี ไม่งั้นเริ่มที่ 0 (ไม่ยกยอดจากเดือนก่อน)
 function startOf(k){return [starts[k]??0,starts[k]!=null]}
 
-const API='https://script.google.com/macros/s/AKfycbwISvSTUG0aaauU1jJQdqJP0CgemvJuakX37W7-db3cu98c-VNn3MYSdRt9wQUYekeB/exec';
+const DEF_API='https://script.google.com/macros/s/AKfycbwISvSTUG0aaauU1jJQdqJP0CgemvJuakX37W7-db3cu98c-VNn3MYSdRt9wQUYekeB/exec';
 let K='';try{K=new URLSearchParams(location.search).get('k')||localStorage.getItem('pw-k')||''}catch(e){}
 try{if(K)localStorage.setItem('pw-k',K)}catch(e){}
+// ลูกค้า Pro ใช้ชีตของตัวเอง: ลิงก์เชื่อมต่อมี ?api=<ลิงก์ Apps Script ของลูกค้า>&k=<รหัส>
+let API=DEF_API;try{const a=new URLSearchParams(location.search).get('api');if(a&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a))localStorage.setItem('pw-api',a);API=localStorage.getItem('pw-api')||DEF_API}catch(e){}
+const OWNER=!!K&&API===DEF_API; // เจ้าของแอป (ใช้ได้ทุกอย่าง)
+
+/* ---------- แพ็กเกจ: เริ่มต้น / Pro / Premium / ธีม  ตรวจรหัสปลดล็อกด้วยลายเซ็นดิจิทัล (ปลอมไม่ได้) ---------- */
+const LIC_PUB='BOAl-ds4-RvC6Mp0XsChT6HjNZRmZnusyzsNv12oGjwZNz3toqapo5s1OqIUfPUs47DHdSv5iKKE8d-jUWM7-1U';
+const TRIAL_MAX=30, BUY_URL='', THEMES=[['mu-sand','ดินเผา'],['mu-sage','เขียวเสจ'],['mu-rose','ชมพูฝุ่น'],['mu-sky','ฟ้าหมอก'],['mu-ochre','ขมิ้น'],['2026','2026 กระจกใส'],['pixel','พิกเซล']];
+const PLAN_T={none:'ทดลองใช้',starter:'เริ่มต้น',pro:'Pro',premium:'Premium',owner:'เจ้าของแอป'};
+let ENT={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sand']),all:OWNER,names:[],exp:null};
+const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+let _lk=null;const licKey=()=>_lk||(_lk=crypto.subtle.importKey('raw',b64u(LIC_PUB),{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
+async function verifyLic(code){try{const[d,g]=String(code).trim().split('.');if(!d||!g)return null;
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await licKey(),b64u(g),new TextEncoder().encode(d)))return null;
+  const p=JSON.parse(new TextDecoder().decode(b64u(d)));return p&&p.v==1&&p.p?p:null}catch(e){return null}}
+const licList=()=>{try{return JSON.parse(localStorage.getItem('pw-lic')||'[]')}catch(e){return[]}};
+async function computeEnt(){
+  const today=iso(new Date()),e={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sand']),all:OWNER,names:[],exp:null,expired:false};
+  for(const c of licList()){const p=await verifyLic(c);if(!p)continue;
+    if(p.n&&!e.names.includes(p.n))e.names.push(p.n);(p.th||[]).forEach(t=>e.themes.add(t));
+    const r=p.p=='starter'?1:p.p=='pro'?2:p.p=='premium'?(p.x>=today?3:(e.expired=true,2)):0;
+    if(p.p=='premium'&&(!e.exp||p.x>e.exp))e.exp=p.x;
+    if(r>e.rank&&!OWNER){e.rank=r;e.plan=r==3?'premium':r==2?'pro':'starter'}}
+  if(e.rank>=3)e.all=true;
+  ENT=e;
+  const cache={owner:OWNER,all:e.all,themes:[...e.themes]};
+  try{const old=localStorage.getItem('pw-ent'),nw=JSON.stringify(cache);localStorage.setItem('pw-ent',nw);
+    const cur=document.documentElement.dataset.skin||'pixel',okT=e.all||e.themes.has(cur),want=localStorage.getItem('pw-skin'),wk=want===''?'pixel':want;
+    if(!okT&&old!==nw){localStorage.setItem('pw-skin','mu-sand');location.reload()}
+    else if(old!==nw&&want!==null&&wk!==cur&&(e.all||e.themes.has(wk)))location.reload()}catch(x){}
+  try{document.dispatchEvent(new Event('pw-ent'))}catch(x){}
+  return e;
+}
+const can={pro:()=>ENT.rank>=2,starter:()=>ENT.rank>=1,theme:t=>ENT.all||ENT.themes.has(t||'pixel')};
+const SHEETMODE=()=>!!K&&(OWNER||ENT.rank>=2);
+window.__can=can;
+async function addLic(code){
+  const m=String(code).match(/[?&]lic=([^&#\s]+)/);if(m)code=decodeURIComponent(m[1]);code=String(code).trim();
+  const p=await verifyLic(code);if(!p){toast('รหัสปลดล็อกไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง',2600);return false}
+  const L=licList();if(!L.includes(code))L.push(code);try{localStorage.setItem('pw-lic',JSON.stringify(L))}catch(e){}
+  await computeEnt();
+  const what=p.p=='theme'?'ธีม '+(p.th||[]).map(t=>(THEMES.find(x=>x[0]==t)||[t,t])[1]).join(', '):'แพ็กเกจ '+PLAN_T[p.p];
+  toast('ปลดล็อก'+what+'แล้ว ขอบคุณที่สนับสนุนนะ',3000);renderPlan();applyLocks();return true;
+}
+// หน้าต่างชวนอัปเกรด
+function upsell(need,what){
+  document.querySelectorAll('.imgov').forEach(o=>o.remove());
+  const t=need=='theme'?('ธีม'+(what?' '+what:'')+' ราคา ฿59'):need=='starter'?'ทดลองใช้ครบ '+TRIAL_MAX+' รายการแล้ว':(what||'ฟีเจอร์นี้')+' ใช้ได้ในแพ็กเกจ Pro';
+  const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',t);
+  ov.innerHTML=`<div class="box"><h2 style="margin:0">${esc(t)}</h2>
+    <div class="plans"><div><b>เริ่มต้น ฿59</b><small>ตลอดชีพ · จดรายรับรายจ่าย ไม่จำกัด</small></div>
+    <div><b>Pro ฿249</b><small>ตลอดชีพ · อ่านสลิป, Google Sheets, การ์ดลงสตอรี่, งบรายหมวด, ใบเสร็จ</small></div>
+    <div><b>Premium ฿490/ปี</b><small>ทุกอย่างใน Pro + ใช้ได้ทุกธีม</small></div>
+    <div><b>ธีมแยก ฿59</b><small>ซื้อทีละธีม ใช้ได้ตลอด · สั่งทำธีม ฿300</small></div></div>
+    ${BUY_URL?`<a class="btn go" href="${BUY_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">ติดต่อซื้อ</a>`:'<p class="note" style="margin:0">ติดต่อซื้อได้ที่เพจสายมู01 แล้วรับลิงก์ปลดล็อกมาเปิดในแอปนี้</p>'}
+    <div class="acts"><button class="btn" data-code>มีรหัสปลดล็อกแล้ว</button><button class="btn" data-close>ปิด</button></div></div>`;
+  ov.onclick=e=>{if(e.target==ov||e.target.closest('[data-close]')){ov.remove();return}
+    if(e.target.closest('[data-code]')){ov.remove();openMore('settings');setTimeout(()=>{$('licin').focus()},350)}};
+  document.body.appendChild(ov);
+}
+window.__upsell=upsell;
+function canAdd(){if(OWNER||ENT.rank>=1||tx.length<TRIAL_MAX)return true;upsell('starter');return false}
+// ล็อกส่วนที่ต้องใช้ Pro
+function applyLocks(){
+  const pro=can.pro();
+  [['budget','งบรายหมวด'],['rcpt','ใบเสร็จรายวัน']].forEach(([pg,nm])=>{const sec=document.querySelector(`[data-page="${pg}"]`);if(!sec)return;
+    sec.classList.toggle('locked',!pro);let lc=sec.querySelector('.lockcard');
+    if(!pro&&!lc){lc=document.createElement('div');lc.className='lockcard';lc.innerHTML=`<span>🔒 ${nm} ใช้ได้ในแพ็กเกจ Pro</span><button class="btn" type="button">ดูแพ็กเกจ</button>`;
+      lc.querySelector('button').onclick=()=>upsell('pro',nm);sec.querySelector('h2').after(lc)}
+    if(pro&&lc)lc.remove();
+    const mi=document.querySelector(`[data-open="${pg}"] b`);if(mi)mi.dataset.pro=pro?'':'Pro'});
+  const sm=SHEETMODE();
+  ['opensheet','reload','notif','ptest','slipsw'].forEach(id=>{const el=$(id);if(el)el.hidden=!sm});
+  if(!sm){status(can.pro()?'ยังไม่ได้เชื่อม Google Sheets วางลิงก์เชื่อมต่อที่ได้จากเจ้าหน้าที่ด้านล่าง':'เก็บข้อมูลในเครื่องนี้ · เชื่อม Google Sheets ได้ในแพ็กเกจ Pro');$('keybox').hidden=!can.pro()}
+  $('bknote').textContent=sm?'ข้อมูลทั้งหมดอยู่ใน Google Sheets อยู่แล้ว ปุ่มนี้ดาวน์โหลดสำเนาเก็บไว้อีกชุด':'ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าล้างแอปหรือเปลี่ยนเครื่องข้อมูลจะหาย ควรดาวน์โหลดไฟล์สำรองเก็บไว้เป็นประจำ แล้วนำเข้าคืนได้';
+}
+function renderPlan(){
+  const e=ENT,box=$('planbox');if(!box)return;
+  const th=e.all?'ทุกธีม':[...e.themes].map(t=>(THEMES.find(x=>x[0]==t)||[t,t])[1]).join(', ');
+  box.innerHTML=`<div class="planrow"><b>${PLAN_T[e.plan]}</b>${e.plan=='premium'?`<small>ใช้ได้ถึง ${toDMY(e.exp)}</small>`:''}${e.expired&&e.plan!='premium'?'<small>Premium หมดอายุแล้ว ต่ออายุเพื่อใช้ทุกธีม</small>':''}</div>
+    <p class="note" style="margin:4px 0 0">${e.plan=='none'?'ทดลองใช้ได้ '+TRIAL_MAX+' รายการ ('+Math.min(tx.length,TRIAL_MAX)+'/'+TRIAL_MAX+')':'ธีมที่ใช้ได้: '+esc(th)}${e.names.length?' · ผู้ซื้อ: '+esc(e.names.join(', ')):''}</p>`;
+  $('adminbox').hidden=!OWNER;
+}
 async function gs(fn,arg){
   if(!K)throw new Error('ยังไม่มีรหัสแอป');
   let r;
@@ -661,10 +772,18 @@ async function gs(fn,arg){
   const j=await r.json();if(!j.ok)throw new Error(j.error=='forbidden'?'รหัสแอปไม่ถูกต้อง':j.error);return j.data;
 }
 const status=t=>{$('sheetstate').textContent=t};
+function loadLocal(){
+  try{tx=JSON.parse(localStorage.getItem('pw-ltx')||'[]');starts=JSON.parse(localStorage.getItem('pw-lstarts')||'{}')}catch(e){tx=[];starts={}}
+  loaded=true;$('save').disabled=false;render();renderPlan();applyLocks();
+  if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
+  renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}
+}
 async function load(){
+  if(!SHEETMODE()){loadLocal();return}
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;openMore('settings');return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
-  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(Array.isArray(r.cats)){if(r.cats.length){customCats=r.cats;try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}rebuildCats();renderCats()}else if(customCats.length)saveCats()}
+  try{const r=await gs('getData');tx=r.tx||[];
+    {let lt=[];try{lt=JSON.parse(localStorage.getItem('pw-ltx')||'[]')}catch(e){}if(!tx.length&&lt.length){tx=lt;setTimeout(()=>{persist();try{localStorage.setItem('pw-ltx-moved',localStorage.getItem('pw-ltx'));localStorage.removeItem('pw-ltx')}catch(e){}toast('ย้ายรายการจากเครื่องขึ้น Google Sheets แล้ว',2600)},300)}}starts=r.starts||{};if(Array.isArray(r.cats)){if(r.cats.length){customCats=r.cats;try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}rebuildCats();renderCats()}else if(customCats.length)saveCats()}
     if(r.catmap&&typeof r.catmap=='object'){catmap={...r.catmap,...catmap};try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}if(Object.keys(catmap).length>Object.keys(r.catmap).length)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
     if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
@@ -680,12 +799,16 @@ function payload(){
   return JSON.stringify({rows,starts:sr});
 }
 async function push(){
-  timer=null;if(busy){again=true;return}busy=true;status('กำลังบันทึกลงชีต…');
+  timer=null;
+  if(!SHEETMODE()){try{localStorage.setItem('pw-ltx',JSON.stringify(tx));localStorage.setItem('pw-lstarts',JSON.stringify(starts));status('บันทึกในเครื่องแล้ว '+tx.length+' รายการ')}
+    catch(e){status('บันทึกในเครื่องไม่สำเร็จ พื้นที่เครื่องอาจเต็ม');toast('บันทึกไม่สำเร็จ',2400)}
+    if(lastMsg){sysNotify(lastMsg);lastMsg=null}renderPlan();return}
+  if(busy){again=true;return}busy=true;status('กำลังบันทึกลงชีต…');
   try{await gs('saveAll',payload());status('บันทึกลงชีตแล้ว '+tx.length+' รายการ');if(lastMsg){sysNotify(lastMsg);lastMsg=null}}
   catch(e){status('บันทึกไม่สำเร็จ: '+(e&&e.message||e)+' ลองบันทึกอีกครั้ง')}
   busy=false;if(again){again=false;push()}
 }
-function persist(){if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}clearTimeout(timer);status('กำลังบันทึกลงชีต…');timer=setTimeout(push,600)}
+function persist(){if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}clearTimeout(timer);status(SHEETMODE()?'กำลังบันทึกลงชีต…':'กำลังบันทึก…');timer=setTimeout(push,SHEETMODE()?600:50)}
 
 function renderReceipts(){
   const today=iso(new Date()),k=curKey();
@@ -815,7 +938,7 @@ $('save').onclick=()=>{
   const dv=fromDMY($('dtxt').value);if(!dv){toast('วันที่ต้องเป็น วว/ดด/ปปปป');$('dtxt').focus();return}
   const rec={t:type,c:cat,a,d:dv,n:$('memo').value.trim()};
   if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);popSaved(rec,'แก้ไขแล้ว!')}
-  else{tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec)}
+  else{if(!canAdd())return;tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec)}
   const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);lDay=rec.d;
   resetForm();render();persist();
 };
@@ -997,6 +1120,7 @@ function fillEntry(ov,info,onSaved){
     const [y,m,dd]=d.split('-').map(Number);let id=new Date(y,m-1,dd,+tm[1],+tm[2]).getTime()+(Date.now()%59000);
     while(tx.some(x=>x.id==id))id++;
     const rec={t,c:scat,a,d,n:f.querySelector('#sn').value.trim()};
+    if(!canAdd())return;
     if(info.payee)rememberCat(info.payee,scat);
     tx.push({id,...rec});ov._close();popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec);
     const dv=new Date(d+'T00:00');view=new Date(dv.getFullYear(),dv.getMonth(),1);lDay=d;render();persist();
@@ -1049,7 +1173,7 @@ $('andauto').onclick=()=>{try{const on=!AndroidPW.isAuto();AndroidPW.setAuto(on)
 $('andacc').onclick=()=>{try{AndroidPW.openAccess()}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAndroid();renderPending()}});
 window.pwAdd=info=>{if(loaded)openAdd(info);else pendingAdd=info};
-$('slipbtn').onclick=()=>{if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}$('slipfile').value='';$('slipfile').click()};
+$('slipbtn').onclick=()=>{if(!can.pro()){upsell('pro','อัปรูปสลิปแล้วบันทึกให้เอง');return}if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}$('slipfile').value='';$('slipfile').click()};
 $('slipfile').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)slipFlow(fl)};
 function showJpeg(d,url){
   const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');
@@ -1102,9 +1226,9 @@ let catmap={};try{catmap=JSON.parse(localStorage.getItem('pw-catmap')||'{}')||{}
 const payeeKey=p=>String(p||'').toLowerCase().replace(/^(นาย|นางสาว|นาง|น\.ส\.|บริษัท|บจก\.?|หจก\.?|ร้าน|mr\.?|mrs\.?|ms\.?)\s*/,'').replace(/[\s.]/g,'').slice(0,40);
 function rememberCat(payee,c){const k=payeeKey(payee);if(!k||catmap[k]==c)return;catmap[k]=c;
   try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}
-  if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
+  if(SHEETMODE())fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
 function saveBudgets(){try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}
-  if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'budgetset',b:budgets})}).catch(()=>{})}
+  if(SHEETMODE())fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'budgetset',b:budgets})}).catch(()=>{})}
 const spentIn=(m,c)=>tx.filter(x=>x.t=='ex'&&x.c==c&&x.d.slice(0,7)==m).reduce((s,x)=>s+x.a,0);
 const bClass=p=>p>=100?'b100':p>=80?'b80':p>=50?'b50':'';
 function renderBudgets(mt){
@@ -1144,7 +1268,7 @@ async function sysNotify(msg){
 const notifLabel=()=>{$('notif').textContent=notifOn()&&window.Notification&&Notification.permission=='granted'?'ปิดแจ้งเตือนบนโทรศัพท์':'เปิดแจ้งเตือนบนโทรศัพท์'};
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.luck){window.__openLuck&&window.__openLuck();return}const d=e.data&&e.data.receipt;if(!d)return;
-    if(!busy&&!timer&&K){pendingR=d;load()}else openReceipt(d)})}
+    if(!busy&&!timer&&SHEETMODE()){pendingR=d;load()}else openReceipt(d)})}
 const VAPID='BP_IsliZUauX7RvrhDh_yOGhjm0yTYwfneg-NxJItr-owXXEKYzVRISfS29UHkrrtew2PkfNXZOq7YEPgexTDBE';
 const u8=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');b+='==='.slice((b.length+3)%4);return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
 async function ensurePush(force){
@@ -1186,7 +1310,22 @@ $('notif').onclick=async()=>{
   notifLabel();
 };
 notifLabel();
-$('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^&#]+)/);if(m)v=decodeURIComponent(m[1]);if(!v)return;K=v;try{localStorage.setItem('pw-k',K)}catch(e){}$('keybox').hidden=true;load()};
+$('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^&#]+)/),ap=v.match(/[?&]api=([^&#]+)/);if(m)v=decodeURIComponent(m[1]);if(!v)return;
+  if(ap){const a=decodeURIComponent(ap[1]);if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a)){try{localStorage.setItem('pw-api',a)}catch(e){}API=a}}
+  K=v;try{localStorage.setItem('pw-k',K)}catch(e){}$('keybox').hidden=true;location.reload()};
+$('licok').onclick=async()=>{const v=$('licin').value.trim();if(!v)return;if(await addLic(v)){$('licin').value='';load()}};
+// เจ้าของแอป: ออกรหัสปลดล็อกให้ลูกค้า (เซ็นที่เซิร์ฟเวอร์ กุญแจลับไม่อยู่ในเครื่อง)
+$('adth').innerHTML=THEMES.map(([k,n])=>`<label class="chk"><input type="checkbox" value="${k}"> ${n}</label>`).join('');
+$('adok').onclick=async()=>{
+  const p=$('adplan').value,n=$('adname').value.trim(),th=[...$('adth').querySelectorAll('input:checked')].map(x=>x.value);
+  if(p=='theme'&&!th.length){toast('เลือกธีมอย่างน้อย 1 แบบ');return}
+  $('adok').disabled=true;$('adout').hidden=true;
+  try{const r=await (await fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'license',lic:{p,n,th}})})).json();
+    if(!r.ok)throw new Error(r.error||'ไม่สำเร็จ');
+    const link=location.origin+location.pathname+'?lic='+r.code;$('adlink').value=link;$('adout').hidden=false;toast('ออกรหัสแล้ว ส่งลิงก์นี้ให้ลูกค้า',2400)}
+  catch(e){toast('ออกรหัสไม่สำเร็จ: '+(e.message||e),3000)}
+  $('adok').disabled=false};
+$('adcopy').onclick=async()=>{const v=$('adlink').value;try{if(navigator.share){await navigator.share({text:'ลิงก์ปลดล็อกสายมู01: '+v});return}await navigator.clipboard.writeText(v);toast('คัดลอกลิงก์แล้ว')}catch(e){$('adlink').select()}};
 document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fold;
   try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
@@ -1226,7 +1365,7 @@ $('mtog').onclick=()=>{mOpen=!mOpen;try{localStorage.setItem('pw-mopen',mOpen?'1
 // จัดการหมวดหมู่ที่เพิ่มเอง
 let catT='ex',catIcon='gift',catDel=null;
 function saveCats(){try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}
-  if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catsset',cats:customCats})}).catch(()=>{})}
+  if(SHEETMODE())fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catsset',cats:customCats})}).catch(()=>{})}
 function renderCatSet(){
   $('ctin').className='btn'+(catT=='in'?' on':'');$('ctex').className='btn'+(catT=='ex'?' on ex':'');
   $('icgrid').innerHTML=ICONS.map(i=>`<button class="btn${i==catIcon?' on':''}" data-ic="${i}" aria-label="ไอคอน ${i}" aria-pressed="${i==catIcon}">${sprite(i)}</button>`).join('');
@@ -1246,6 +1385,25 @@ $('cadd').onclick=()=>{const n=$('cname').value.trim();if(!n){toast('ตั้�
   $('cname').value='';type=catT;cat=k;renderCats();renderCatSet();render();toast('เพิ่มหมวด "'+n+'" แล้ว');
 };
 // สำรองข้อมูลเป็นไฟล์ CSV
+// นำเข้าไฟล์สำรอง .csv (รูปแบบเดียวกับที่ดาวน์โหลด) ข้ามรายการที่มีอยู่แล้ว
+function parseCSV(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+$('bkimp').onclick=()=>{if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}$('bkfile').value='';$('bkfile').click()};
+$('bkfile').onchange=async e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;
+  const rows=parseCSV(await fl.text());if(!rows.length||rows[0][0].trim()!='วันที่'){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของสายมู01',2600);return}
+  const have=new Set(tx.map(x=>[x.d,x.t,x.c,x.a,x.n||''].join('|')));let add=0,skip=0,n=0;
+  for(const r of rows.slice(1)){const d=fromDMY(r[0]||''),t=(r[1]||'').trim()=='รายรับ'?'in':'ex',a=parseFloat(String(r[3]||'').replace(/,/g,''));
+    if(!d||!(a>0)){skip++;continue}
+    const nm=(r[2]||'').trim(),c=(CATS[t].find(x=>x[1]==nm)||CATS[t][CATS[t].length-1])[0],note=(r[4]||'').trim(),key=[d,t,c,a,note].join('|');
+    if(have.has(key)){skip++;continue}have.add(key);
+    const tm=(r[5]||'').match(/^(\d{1,2}):(\d{2})$/),[y,m,dd]=d.split('-').map(Number);
+    let id=new Date(y,m-1,dd,tm?+tm[1]:12,tm?+tm[2]:0).getTime()+(n++);while(tx.some(x=>x.id==id))id++;
+    tx.push({id,t,c,a,d,n:note});add++}
+  if(!OWNER&&ENT.rank<1&&tx.length>TRIAL_MAX){toast('โหมดทดลองนำเข้าได้ไม่เกิน '+TRIAL_MAX+' รายการ',2600);tx=tx.slice(0,TRIAL_MAX)}
+  render();persist();$('bkinfo').textContent='นำเข้าแล้ว '+add+' รายการ'+(skip?' (ข้าม '+skip+' รายการที่มีอยู่แล้วหรืออ่านไม่ได้)':'');
+};
 $('bkcsv').onclick=()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const rows=[['วันที่','ประเภท','หมวดหมู่','จำนวนเงิน','โน้ต','เวลาบันทึก']].concat([...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id).map(x=>{const t=new Date(x.id);
@@ -1255,11 +1413,18 @@ $('bkcsv').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('bkinfo').textContent='สร้างไฟล์แล้ว '+tx.length+' รายการ';
 };
 applyLayout();
-resetForm();renderCats();render();load();
+resetForm();renderCats();render();
+$('licbuy').onclick=()=>upsell('pro');
+(async()=>{
+  const q=new URLSearchParams(location.search),lc=q.get('lic');
+  if(lc){q.delete('lic');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}
+  await computeEnt();if(lc)await addLic(lc);
+  renderPlan();applyLocks();load();
+})();
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796703905';
+const BUILD='b1796728113';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
@@ -1275,7 +1440,11 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
   const d=document.documentElement,g=id=>document.getElementById(id),cur=d.dataset.skin||'';
   g('skinpick').querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===cur)));
   const reload=()=>{const u=new URL(location.href);u.searchParams.delete('skin');u.searchParams.delete('logo');location.replace(u.toString())};
-  g('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}reload()};
+  const okSkin=k=>!window.__can||window.__can.theme(k||'pixel');
+  const markLk=()=>g('skinpick').querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('lk',!okSkin(b.dataset.skin)));markLk();document.addEventListener('pw-ent',markLk);
+  g('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;
+    if(!okSkin(b.dataset.skin)){window.__upsell&&window.__upsell('theme',b.textContent.trim());return}
+    try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}reload()};
   if(/^mu-/.test(cur)){
     const p=cur.slice(3),O=[['cat','แมวกวัก'],['bag','ถุงเงิน'],['gourd','น้ำเต้า'],['fish','ปลาตะเพียน'],['beads','กำไลหิน']];
     g('logopickbox').hidden=false;
@@ -1380,7 +1549,7 @@ setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&!sp.dataset.ho
       if(e.target.closest('[data-share]')&&file){try{await navigator.share({files:[file]})}catch(err){}}};
     document.body.appendChild(ov);
   };
-  g('lshare').onclick=share;
+  g('lshare').onclick=()=>{if(window.__can&&!window.__can.pro()){window.__upsell('pro','การ์ดดวงวันนี้ลงสตอรี่');return}share()};
   window.__openLuck=()=>{const d=g('luckd');if(d)d.open=true;g('luck').scrollIntoView({block:'start'});share()};
   const q=new URLSearchParams(location.search);
   if(q.get('luck')){q.delete('luck');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}setTimeout(window.__openLuck,600)}
