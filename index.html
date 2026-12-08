@@ -409,6 +409,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
       <div><small>เลขนำโชควันนี้</small><b id="llucky"></b></div>
     </div>
     <p class="note">สีเสื้อมงคลอ้างอิงตารางปี 2569 ตามคัมภีร์มหาทักษา (จาก OFM) · เลขนำโชคสุ่มใหม่ทุกวันเพื่อความสนุก ไม่ใช่คำทำนาย</p>
+    <div style="margin-top:12px"><button class="btn go" id="lshare">แชร์การ์ดดวงวันนี้ลงสตอรี่</button></div>
   </details>
 </section>
 
@@ -1288,9 +1289,74 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
     let x=key*2654435761%4294967296;const r=()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296};
     g('llucky').textContent=[0,0,0].map(()=>Math.floor(r()*10)).join(' ');
     g('luck').dataset.key=key;
+    const lucky=g('llucky').textContent;
+    window.__luck={w,date:now,rows:T[w].map((c,i)=>[L[i],c.split(',')]),pow:String(w+1),lucky,C,DAY};
   }
   show();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()});
+})();
+
+// การ์ดดวงวันนี้เป็นรูปแนวตั้ง 1080x1920 สำหรับสตอรี่ IG/TikTok ใช้สีและโลโก้ของธีมที่เลือก
+(function(){
+  const g=id=>document.getElementById(id);if(!g('lshare'))return;
+  const MTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const col=v=>{const e=document.createElement('i');e.style.color='var('+v+')';e.style.display='none';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+  const img=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+  const rr=(x,c,y,w,h,r)=>{x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()};
+  async function draw(){
+    const L=window.__luck;if(!L)return null;
+    try{await document.fonts.ready}catch(e){}
+    const skin=document.documentElement.dataset.skin||'',mu=/^mu-/.test(skin);
+    const P={bg:col('--bg'),card:col('--card'),ink:col('--ink'),acc:col(mu?'--acc':'--mid'),lt:col(mu?'--lt':'--soft'),mute:col('--mute'),red:col('--red')};
+    const FF=getComputedStyle(document.body).fontFamily;
+    const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+    if(skin==='2026'){const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#4f46e5');gr.addColorStop(.5,'#7c3aed');gr.addColorStop(1,'#db2777');x.fillStyle=gr;x.globalAlpha=.18;x.fillRect(0,0,W,H);x.globalAlpha=1}
+    // วงกลมตกแต่งแบบมินิมอล
+    x.fillStyle=P.lt;x.globalAlpha=.7;x.beginPath();x.arc(W-60,250,260,0,7);x.fill();x.beginPath();x.arc(80,H-220,200,0,7);x.fill();x.globalAlpha=1;
+    const logo=await img(window.__skinIcon||'icon-192.png');
+    const top=250;
+    if(logo){x.save();rr(x,W/2-90,top,180,180,skin?44:0);x.clip();x.imageSmoothingEnabled=!!skin;x.drawImage(logo,W/2-90,top,180,180);x.restore()}
+    x.textAlign='center';x.fillStyle=P.ink;x.font='600 46px '+FF;x.fillText('สายมู01',W/2,top+250);
+    x.fillStyle=P.mute;x.font='400 34px '+FF;x.fillText('ดวงวันนี้',W/2,top+330);
+    const d=L.date;x.fillStyle=P.ink;x.font='600 64px '+FF;x.fillText('วัน'+L.DAY[L.w]+' '+d.getDate()+' '+MTH[d.getMonth()]+' '+(d.getFullYear()+543),W/2,top+415);
+    // การ์ดสีเสื้อ
+    const cx=90,cw=W-180,cy=top+480,rowH=150,ch=rowH*4+60;
+    x.fillStyle=P.card;rr(x,cx,cy,cw,ch,48);x.fill();
+    x.textAlign='left';
+    L.rows.forEach(([lab,names],i)=>{
+      const y=cy+30+i*rowH;
+      if(i){x.strokeStyle=P.lt;x.lineWidth=3;x.setLineDash([10,10]);x.beginPath();x.moveTo(cx+40,y);x.lineTo(cx+cw-40,y);x.stroke();x.setLineDash([])}
+      x.fillStyle=i==3?P.red:P.mute;x.font='500 34px '+FF;x.fillText(i==3?'ห้ามใส่':'เสริม'+lab,cx+50,y+60);
+      let px=cx+50,py=y+118;
+      names.forEach(n=>{x.font='500 40px '+FF;const tw=x.measureText(n).width;if(px+60+tw>cx+cw-40){px=cx+50;py+=58}
+        x.fillStyle=L.C[n]||'#ccc';x.beginPath();x.arc(px+20,py-14,20,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=2;x.stroke();
+        x.fillStyle=P.ink;x.fillText(n,px+52,py);px+=52+tw+40});
+    });
+    // เลข
+    const ny=cy+ch+40,bw=(cw-30)/2;
+    [['เลขกำลังวัน',L.pow],['เลขนำโชควันนี้',L.lucky]].forEach(([t,v],i)=>{
+      const bx=cx+i*(bw+30);x.fillStyle=P.lt;rr(x,bx,ny,bw,250,44);x.fill();
+      x.textAlign='center';x.fillStyle=P.mute;x.font='500 34px '+FF;x.fillText(t,bx+bw/2,ny+70);
+      x.fillStyle=P.ink;x.font='600 100px '+FF;x.fillText(v,bx+bw/2,ny+190)});
+    x.fillStyle=P.mute;x.font='400 26px '+FF;x.textAlign='center';
+    x.fillText('สีเสื้อตามตารางมหาทักษา ปี 2569 · เลขนำโชคสุ่มเพื่อความสนุก',W/2,ny+330);
+    return new Promise(ok=>c.toBlob(b=>ok(b),'image/png'));
+  }
+  g('lshare').onclick=async()=>{
+    const b=await draw();if(!b)return;
+    const d=window.__luck.date,name='ดวงวันนี้-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.png',url=URL.createObjectURL(b);
+    let file=null;try{file=new File([b],name,{type:'image/png'});if(!(navigator.canShare&&navigator.canShare({files:[file]})))file=null}catch(e){file=null}
+    document.querySelectorAll('.imgov').forEach(o=>o.remove());
+    const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');
+    ov.innerHTML='<div class="box"><h2 style="margin:0">การ์ดดวงวันนี้</h2><img alt="การ์ดดวงวันนี้" src="'+url+'" style="max-height:60vh;width:auto;margin:0 auto">'+
+      (file?'<button class="btn go" data-share>แชร์ลง IG สตอรี่ / TikTok / บันทึกรูป</button><p style="margin:0;font-size:14px">เลือก Instagram หรือ TikTok จากเมนูแชร์ หรือ "บันทึกภาพ" แล้วไปลงทีหลัง</p>'
+        :'<a class="btn go" download="'+name+'" href="'+url+'" style="text-decoration:none;display:grid;place-items:center">ดาวน์โหลดรูป</a><p style="margin:0;font-size:14px">หรือแตะค้างที่รูป แล้วเลือก "บันทึกลงในรูปภาพ"</p>')+
+      '<div class="acts"><button class="btn" data-close>ปิด</button></div></div>';
+    ov.onclick=async e=>{if(e.target==ov||e.target.closest('[data-close]')){ov.remove();URL.revokeObjectURL(url);return}
+      if(e.target.closest('[data-share]')&&file){try{await navigator.share({files:[file]})}catch(err){}}};
+    document.body.appendChild(ov);
+  };
 })();
 </script>
 </body>
