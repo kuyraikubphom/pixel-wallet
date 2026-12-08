@@ -1141,10 +1141,10 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
 
 // เลือกธีมหน้าตา
 function renderSkin(){const k=document.documentElement.dataset.skin||'';document.querySelectorAll('#skinpick [data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))}
-$('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}
+document.getElementById('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}
   const u=new URL(location.href);u.searchParams.delete('skin');location.replace(u.toString())};
 renderSkin();
-if(document.documentElement.dataset.skin==='2026')$('logo').src='icon-2026-192.png';
+if(document.documentElement.dataset.skin==='2026')document.getElementById('logo').src='icon-2026-192.png';
 </script>
 </body>
 </html>
