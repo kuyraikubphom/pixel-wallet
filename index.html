@@ -667,6 +667,10 @@ function parseSlipText(text) {
     const re = /(ค่าธรรมเนียม|Fee)?[^\n\d]{0,12}([\d,]+\.\d{2})\s*(?:บาท|THB|฿)/gi; let x;
     while ((x = re.exec(t))) if (!x[1] && num(x[2]) > 0) { amount = num(x[2]); break; }
   }
+  if (!(amount > 0)) { // สำรอง: ตัวเลขทศนิยม 2 ตำแหน่งตัวแรกที่ไม่ใช่ค่าธรรมเนียม/ยอดคงเหลือ
+    const re = /(ค่าธรรมเนียม|Fee|คงเหลือ|Balance)?[^\n\d]{0,15}(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})(?!\d)/gi; let x;
+    while ((x = re.exec(t))) if (!x[1] && num(x[2]) > 0) { amount = num(x[2]); break; }
+  }
   const r = t.match(/(?:เลขที่รายการ|รหัสอ้างอิง|หมายเลขอ้างอิง|เลขที่อ้างอิง|Transaction ID|Ref(?:erence)?(?:\s*No\.?)?)\s*[:：]?\s*(?:\n\s*)?([A-Za-z0-9]{6,})/i);
   const p = t.match(/(?:ไปยัง|ผู้รับ|To)\s*[:：]?\s*(?:\n\s*)?([^\n]{2,40})/);
   // ถ้าไม่มีป้าย "ไปยัง" ให้เดาจากบรรทัดชื่อ: ชื่อแรกคือผู้โอน ชื่อที่สองคือผู้รับ
@@ -701,10 +705,20 @@ function parseSlipText(text) {
 
 // บันทึกจากสลิปในอัลบั้ม: ผู้ใช้เลือกรูปกับหมวด ที่เหลือแอปอ่านจากสลิปให้ (อ่านตัวหนังสือในเครื่อง ไม่ส่งรูปออกไป)
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+// ย่อรูปและปรับเป็นขาวดำคมชัดก่อนอ่าน (อ่านแม่นขึ้น และไม่กินหน่วยความจำบน iPhone)
+async function prepSlip(file){
+  try{const bmp=await createImageBitmap(file);const sc=Math.min(1,1400/bmp.width);const c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);const g=c.getContext('2d');g.drawImage(bmp,0,0,c.width,c.height);
+    const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+    for(let i=0;i<d.length;i+=4){let y=.299*d[i]+.587*d[i+1]+.114*d[i+2];y=y>170?255:y<90?0:(y-90)*255/80;d[i]=d[i+1]=d[i+2]=y}
+    g.putImageData(im,0,0);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/png'))}catch(e){return file}
+}
 async function ocrSlip(file,onp){
-  if(!window.Tesseract)await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-  const w=await Tesseract.createWorker('tha+eng',1,{logger:m=>{if(m.status=='recognizing text'&&onp)onp(m.progress)}});
-  try{return (await w.recognize(file)).data.text}finally{w.terminate()}
+  if(!window.Tesseract){try{await loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js')}catch(e){throw new Error('net')}}
+  const img=await prepSlip(file);
+  const w=await Tesseract.createWorker('tha+eng',1,{logger:m=>{if(onp)onp(m.status,m.progress||0)}});
+  let to;try{return await Promise.race([w.recognize(img).then(r=>r.data.text),new Promise((_,no)=>{to=setTimeout(()=>no(new Error('timeout')),90000)})])}
+  finally{clearTimeout(to);w.terminate()}
 }
 // หน้าต่างยืนยันรายการ (ใช้ทั้งสลิปจากอัลบั้ม และรายการจากแจ้งเตือนธนาคารบน Android)
 function entryOverlay(title,imgUrl){
@@ -746,12 +760,19 @@ function fillEntry(ov,info,onSaved){
 async function slipFlow(file){
   if(!loaded){toast('รอโหลดข้อมูลก่อนนะ');return}
   const ov=entryOverlay('บันทึกจากสลิป',URL.createObjectURL(file));
-  ov.querySelector('#sst').textContent='กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)';
-  let info={amount:null,payee:'',date:'',time:''};
-  try{const text=await ocrSlip(file,p=>{const el=ov.querySelector('#sst');if(el)el.textContent='กำลังอ่านสลิป… '+Math.round(p*100)+'%'});info=parseSlipText(text)}
-  catch(e){}
+  ov.querySelector('#sst').textContent='กำลังเตรียมตัวอ่านสลิป… (ครั้งแรกต้องโหลดประมาณ 2–5 MB)';
+  let info={amount:null,payee:'',date:'',time:''},text='',err='';
+  try{text=await ocrSlip(file,(st,p)=>{const el=ov.querySelector('#sst');if(!el)return;
+      el.textContent=st=='recognizing text'?'กำลังอ่านสลิป… '+Math.round(p*100)+'%':/load|download/i.test(st)?'กำลังโหลดตัวอ่านภาษาไทย… '+Math.round(p*100)+'%':'กำลังเตรียมตัวอ่านสลิป…'});
+    info=parseSlipText(text)}
+  catch(e){err=e&&e.message||'x'}
   if(!document.body.contains(ov))return;
-  ov.querySelector('#sst').textContent=info.amount?'อ่านสลิปแล้ว เช็กข้อมูลแล้วเลือกหมวดหมู่':'อ่านยอดเงินจากรูปนี้ไม่ได้ ใส่เองได้ด้านล่าง';
+  ov.querySelector('#sst').textContent=info.amount?'อ่านสลิปแล้ว เช็กข้อมูลแล้วเลือกหมวดหมู่':
+    err=='net'?'โหลดตัวอ่านสลิปไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่ หรือใส่ยอดเองด้านล่าง':
+    err=='timeout'?'อ่านสลิปนานเกินไป ใส่ยอดเองด้านล่างได้':
+    err?'อ่านสลิปไม่สำเร็จ ('+err+') ใส่ยอดเองด้านล่างได้':'หายอดเงินในรูปนี้ไม่เจอ ใส่ยอดเองด้านล่างได้';
+  if(!info.amount){const dt=document.createElement('details');dt.innerHTML='<summary class="note">ดูข้อความที่อ่านได้จากรูป</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto;margin:6px 0 0"></pre>';
+    dt.querySelector('pre').textContent=text||'(อ่านไม่ได้เลย)';ov.querySelector('#sst').after(dt)}
   fillEntry(ov,{t:'ex',amount:info.amount,date:info.date,time:info.time,note:'สลิป'+(info.payee?' '+info.payee:''),payee:info.payee});
 }
 // รายการที่ส่งมาทางลิงก์ เช่น ?add=1&t=ex&a=150&ts=...&n=...&pid=... (แอป Android ใช้เปิดหน้านี้)
