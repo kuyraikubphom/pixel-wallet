@@ -179,6 +179,10 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .bud .btn{min-height:36px;padding:4px 12px;font-size:14px}
 .bedit{display:flex;gap:8px;align-items:center;padding:0 6px 10px 50px}
 .bedit .in{max-width:140px}
+.daily{margin-top:12px;font-size:15px;line-height:1.5}
+.daily b{font-family:"Press Start 2P";font-size:13px}
+.daily small{display:block;font-size:13px;opacity:.8}
+.daily.over b{color:var(--red)}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -208,6 +212,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <div class="start">เงินตั้งต้น <b class="pix" id="startv" style="font-size:13px">฿0</b> <span id="startsrc" style="opacity:.8;font-size:13px"></span><button class="btn" id="sbtn">แก้</button></div>
   <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ตั้งเงินตั้งต้นเดือนนี้เป็น 0">ตั้งเป็น 0</button></div>
   <div class="meter" id="meter" title="ใช้ไปแล้ว"><div id="meterf" style="width:0"></div></div>
+  <div class="daily" id="daily" hidden></div>
   <div class="io">
     <div>รายรับ<b id="tin">0</b></div>
     <div>รายจ่าย<b id="tout">0</b></div>
@@ -354,7 +359,8 @@ const status=t=>{$('sheetstate').textContent=t};
 async function load(){
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
-  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
+  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.catmap&&typeof r.catmap=='object'){catmap={...r.catmap,...catmap};try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}if(Object.keys(catmap).length>Object.keys(r.catmap).length)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
+    if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
     renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}}
@@ -401,6 +407,21 @@ function renderCats(){
   $('cats').innerHTML=CATS[type].map(([k,n])=>`<button class="btn cat${k==cat?' on':''}" data-k="${k}">${sprite(k)}<span>${n}</span></button>`).join('');
   $('tex').className='btn'+(type=='ex'?' on ex':'');$('tinb').className='btn'+(type=='in'?' on':'');
 }
+// วันนี้ใช้ได้อีกเท่าไหร่: แบ่งงบ (หรือยอดคงเหลือ ถ้ายังไม่ตั้งงบ) เท่าๆ กันในวันที่เหลือของเดือน
+function renderDaily(mt,B){
+  const el=$('daily'),now=new Date(),today=iso(now);
+  if(curKey()!=today.slice(0,7)){el.hidden=true;return}
+  const left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+  const bk=Object.keys(budgets).filter(k=>budgets[k]>0),useB=bk.length>0;
+  const rel=x=>x.t=='ex'&&(!useB||bk.includes(x.c));
+  const spentToday=mt.filter(x=>rel(x)&&x.d==today).reduce((s,x)=>s+x.a,0);
+  const base=useB?bk.reduce((s,k)=>s+budgets[k],0)-mt.filter(x=>rel(x)&&x.d<today).reduce((s,x)=>s+x.a,0):B+spentToday;
+  const per=base/left,allow=per-spentToday,src=useB?'งบที่เหลือ':'ยอดคงเหลือ';
+  el.hidden=false;el.classList.toggle('over',base<=0||allow<0);
+  el.innerHTML=base<=0?`<b>${useB?'งบเดือนนี้หมดแล้ว':'ยอดคงเหลือหมดแล้ว'}</b>`:
+    allow>=0?`วันนี้ใช้ได้อีก <b>${fmt(allow)}</b><small>จาก${src} เฉลี่ยวันละ ${fmt(per)} อีก ${left} วัน</small>`:
+    `วันนี้ใช้เกินไป <b>${fmt(-allow)}</b><small>จาก${src} ควรใช้วันละ ${fmt(per)} อีก ${left} วัน</small>`;
+}
 function render(){
   $('mlabel').textContent=MTH[view.getMonth()]+' '+(view.getFullYear()+543);
   const mt=tx.filter(x=>mkey(x.d)==curKey());
@@ -410,6 +431,7 @@ function render(){
   $('startsrc').textContent=own?'':'(เดือนใหม่เริ่มที่ 0)';
   const used=pool>0?Math.min(100,O/pool*100):(O>0?100:0);$('meterf').style.width=used+'%';$('meter').classList.toggle('low',used>=80);
   $('meter').title='ใช้ไปแล้ว '+Math.round(used)+'%';$('tin').textContent=fmt(I);$('tout').textContent=fmt(O);
+  renderDaily(mt,B);
   const by={};mt.filter(x=>x.t==sumT).forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
   const tot=sumT=='ex'?O:I,rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $('bars').innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar">${sprite(k)}<div><i class="sw" style="background:${ccol(sumT,k)}"></i>${catName(sumT,k)} <span style="color:var(--mute);font-size:13px">${Math.round(v/tot*100)}%</span><div class="track"><div class="fill" style="width:${v/tot*100}%;background:${ccol(sumT,k)}"></div></div></div><span class="num">${fmt(v)}</span></div>`).join(''):`<p class="empty">ยังไม่มี${sumT=='ex'?'รายจ่าย':'รายรับ'}เดือนนี้</p>`;
@@ -613,6 +635,8 @@ function fillEntry(ov,info,onSaved){
     const dup=d&&a>0&&tx.some(x=>x.t==t&&x.d==d&&Math.abs(x.a-a)<0.005);const w=f.querySelector('#sdup');w.hidden=!dup;w.textContent=dup?'วันนั้นมีรายการยอดนี้อยู่แล้ว เช็กว่าไม่ได้บันทึกซ้ำ':''};
   dupCheck();f.addEventListener('input',dupCheck);
   f.querySelector('#scats').onclick=e=>{const b=e.target.closest('[data-sk]');if(!b)return;scat=b.dataset.sk;f.querySelectorAll('[data-sk]').forEach(x=>x.classList.toggle('on',x==b))};
+  const known=info.payee&&catmap[payeeKey(info.payee)];
+  if(known&&CATS[t].some(c=>c[0]==known)){scat=known;f.querySelector(`[data-sk="${known}"]`).classList.add('on');const st=ov.querySelector('#sst');st.textContent+=' (เลือกหมวดเดิมของ '+info.payee+' ให้แล้ว)'}
   f.querySelector('#ssave').onclick=()=>{
     const a=parseFloat(f.querySelector('#sa').value.replace(/,/g,''));if(!(a>0)){toast('ใส่จำนวนเงินก่อนนะ');return}
     const d=fromDMY(f.querySelector('#sd').value);if(!d){toast('วันที่ต้องเป็น วว/ดด/ปปปป');return}
@@ -621,6 +645,7 @@ function fillEntry(ov,info,onSaved){
     const [y,m,dd]=d.split('-').map(Number);let id=new Date(y,m-1,dd,+tm[1],+tm[2]).getTime()+(Date.now()%59000);
     while(tx.some(x=>x.id==id))id++;
     const rec={t,c:scat,a,d,n:f.querySelector('#sn').value.trim()};
+    if(info.payee)rememberCat(info.payee,scat);
     tx.push({id,...rec});ov._close();popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec);
     const dv=new Date(d+'T00:00');view=new Date(dv.getFullYear(),dv.getMonth(),1);lDay=d;render();persist();
     if(onSaved)onSaved();
@@ -635,7 +660,7 @@ async function slipFlow(file){
   catch(e){}
   if(!document.body.contains(ov))return;
   ov.querySelector('#sst').textContent=info.amount?'อ่านสลิปแล้ว เช็กข้อมูลแล้วเลือกหมวดหมู่':'อ่านยอดเงินจากรูปนี้ไม่ได้ ใส่เองได้ด้านล่าง';
-  fillEntry(ov,{t:'ex',amount:info.amount,date:info.date,time:info.time,note:'สลิป'+(info.payee?' '+info.payee:'')});
+  fillEntry(ov,{t:'ex',amount:info.amount,date:info.date,time:info.time,note:'สลิป'+(info.payee?' '+info.payee:''),payee:info.payee});
 }
 // รายการที่ส่งมาทางลิงก์ เช่น ?add=1&t=ex&a=150&ts=...&n=...&pid=... (แอป Android ใช้เปิดหน้านี้)
 let pendingAdd=null;
@@ -713,6 +738,12 @@ $('pop').onclick=()=>$('pop').classList.remove('show');
 // งบรายหมวด: เก็บในเครื่อง และส่งไปเก็บที่ชีตด้วยถ้าฝั่งชีตรองรับ
 let budgets={};try{budgets=JSON.parse(localStorage.getItem('pw-budgets')||'{}')||{}}catch(e){}
 let bEdit=null;
+// จำหมวดตามชื่อร้าน/ผู้รับ: ครั้งหน้าจ่ายร้านเดิม เลือกหมวดเดิมให้อัตโนมัติ
+let catmap={};try{catmap=JSON.parse(localStorage.getItem('pw-catmap')||'{}')||{}}catch(e){}
+const payeeKey=p=>String(p||'').toLowerCase().replace(/^(นาย|นางสาว|นาง|น\.ส\.|บริษัท|บจก\.?|หจก\.?|ร้าน|mr\.?|mrs\.?|ms\.?)\s*/,'').replace(/[\s.]/g,'').slice(0,40);
+function rememberCat(payee,c){const k=payeeKey(payee);if(!k||catmap[k]==c)return;catmap[k]=c;
+  try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}
+  if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
 function saveBudgets(){try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}
   if(K)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'budgetset',b:budgets})}).catch(()=>{})}
 const spentIn=(m,c)=>tx.filter(x=>x.t=='ex'&&x.c==c&&x.d.slice(0,7)==m).reduce((s,x)=>s+x.a,0);
