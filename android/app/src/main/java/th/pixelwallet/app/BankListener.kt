@@ -11,7 +11,7 @@ import android.service.notification.StatusBarNotification
 import org.json.JSONObject
 import java.util.UUID
 
-/** ฟังแจ้งเตือนของแอปธนาคาร แล้วถามว่าจะบันทึกเข้ากระเป๋าพิกเซลไหม */
+/** ฟังแจ้งเตือนของแอปธนาคาร แล้วถามว่าจะบันทึกเข้าสายมู01ไหม */
 class BankListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!Store.isAuto(this)) return
@@ -45,7 +45,7 @@ class BankListener : NotificationListenerService() {
                 .setSmallIcon(R.drawable.ic_stat)
                 .setColor(0xFF24442C.toInt())
                 .setContentTitle("พบรายการจาก $bank")
-                .setContentText((if (type == "in") "รับ +" else "จ่าย -") + baht + " บาท · บันทึกเข้ากระเป๋าพิกเซลไหม?")
+                .setContentText((if (type == "in") "รับ +" else "จ่าย -") + baht + " บาท · บันทึกเข้าสายมู01ไหม?")
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .addAction(Notification.Action.Builder(null, "บันทึก", open).build())

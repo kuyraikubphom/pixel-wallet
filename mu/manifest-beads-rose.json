@@ -1,0 +1,21 @@
+{
+ "name": "สายมู01",
+ "short_name": "สายมู01",
+ "display": "standalone",
+ "background_color": "#f8eeec",
+ "theme_color": "#f8eeec",
+ "icons": [
+  {
+   "src": "beads-rose-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "beads-rose-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "start_url": "../",
+ "scope": "../"
+}

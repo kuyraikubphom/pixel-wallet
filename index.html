@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
-<!-- กระเป๋าพิกเซล: หน้าแอป (GitHub Pages) คุยกับ Google Apps Script ผ่าน API -->
+<!-- สายมู01: หน้าแอป (GitHub Pages) คุยกับ Google Apps Script ผ่าน API -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="กระเป๋าพิกเซล">
-<title>กระเป๋าพิกเซล</title>
+<meta name="apple-mobile-web-app-title" content="สายมู01">
+<title>สายมู01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Mitr:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -287,20 +287,112 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 [data-skin="2026"] .warn{border-radius:12px}
 .logo{width:40px;height:40px;vertical-align:-8px;margin-right:10px;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ink)}
 [data-skin="2026"] .logo{image-rendering:auto;border-radius:12px;box-shadow:0 6px 16px -6px rgba(79,70,229,.7)}
-.skinpick img{width:48px;height:48px;image-rendering:pixelated}.skinpick .sk-26 img{image-rendering:auto;border-radius:14px}
-.skinpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.skinpick .btn{display:grid;gap:6px;justify-items:center;padding:12px 8px;min-height:96px}
-.skinpick i{display:block;width:100%;height:34px}
-.skinpick .sk-px i{background:#24442c;box-shadow:inset 0 0 0 4px #7fa66a}
-.skinpick .sk-26 i{border-radius:12px;background:linear-gradient(135deg,#4f46e5,#7c3aed 50%,#db2777)}
-.skinpick .btn[aria-pressed=true]{outline:3px solid var(--mid);outline-offset:2px}
+
+.skinpick,.logopick{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:6px}
+.skinpick .btn,.logopick .btn{display:grid;gap:6px;justify-items:center;padding:10px 6px;font-size:13px;line-height:1.3}
+.skinpick img,.logopick img{width:48px;height:48px;border-radius:14px}
+.skinpick [data-skin=""] img{image-rendering:pixelated;border-radius:0}
+.skinpick .btn[aria-pressed=true],.logopick .btn[aria-pressed=true]{outline:3px solid var(--mid);outline-offset:2px}
+/* การ์ดดวงวันนี้ (ทุกธีม) */
+.luck .lrow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);font-size:15px}
+.luck .lrow:last-child{border-bottom:0}
+.luck .lrow>span:first-child{color:var(--mute);font-size:14px}
+.luck .lrow.bad>span:first-child{color:var(--red)}
+.luck .cc{display:inline-flex;align-items:center;gap:5px;margin:2px 10px 2px 0;white-space:nowrap}
+.luck .dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.lnum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lnum div{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:10px;text-align:center}
+.lnum small{display:block;font-size:13px;color:var(--mute)}
+.lnum b{display:block;font-size:26px;letter-spacing:.18em;font-family:"Press Start 2P",monospace;margin-top:4px}
+:root[data-skin] .lnum b{font-family:inherit;font-weight:600;font-size:30px}
+:root[data-skin] .lnum div{border-radius:16px}
+
+/* ===== ธีมสายมู: มินิมอล โทนเอิร์ธ/พาสเทล (html[data-skin^="mu-"]) ===== */
+:root[data-skin="mu-sand"]{--bg:light-dark(#f6efe6,#1e1a16);--card:light-dark(#fffaf4,#272220);--ink:light-dark(#4a3a2e,#efe4d6);--acc:light-dark(#c8795a,#d98d6e);--lt:light-dark(#f1d9c4,#4a3326);--mute:light-dark(#8a7a6c,#b2a292);--red:light-dark(#b5533c,#e48b72);--inc:light-dark(#6f8a5a,#a9c391)}
+:root[data-skin="mu-sage"]{--bg:light-dark(#f1f3ea,#181c16);--card:light-dark(#fbfcf7,#21261e);--ink:light-dark(#3c4a36,#e3eadb);--acc:light-dark(#8fa682,#a3bb95);--lt:light-dark(#dbe5cf,#33402e);--mute:light-dark(#7a8672,#a7b29d);--red:light-dark(#b5654f,#e3947d);--inc:light-dark(#5f7f52,#a3c48f)}
+:root[data-skin="mu-rose"]{--bg:light-dark(#f8eeec,#1f1819);--card:light-dark(#fffafa,#292122);--ink:light-dark(#5a3b3a,#f0dfdc);--acc:light-dark(#cf968f,#dba7a0);--lt:light-dark(#f2d8d3,#4a3332);--mute:light-dark(#937472,#bba3a0);--red:light-dark(#b14f4a,#e8908a);--inc:light-dark(#6f8a6a,#a6c29f)}
+:root[data-skin="mu-sky"]{--bg:light-dark(#eef2f6,#161b20);--card:light-dark(#fbfdff,#1f262d);--ink:light-dark(#33475a,#dde7f0);--acc:light-dark(#86a0ba,#9db5cc);--lt:light-dark(#d6e2ed,#2c3a48);--mute:light-dark(#71808f,#9fb0bf);--red:light-dark(#b5584f,#e8938a);--inc:light-dark(#5f8a73,#97c7ad)}
+:root[data-skin="mu-ochre"]{--bg:light-dark(#f8f2e3,#1d1a12);--card:light-dark(#fffbf1,#27231a);--ink:light-dark(#5a4520,#f1e6cc);--acc:light-dark(#cf9e45,#ddb45f);--lt:light-dark(#f2e0b6,#4a3c1f);--mute:light-dark(#8c7a58,#b7a681);--red:light-dark(#b5533c,#e48b72);--inc:light-dark(#6f8a4a,#a8c48a)}
+:root[data-skin^="mu-"]{--mid:var(--acc);--soft:color-mix(in srgb,var(--ink) 7%,transparent);--line:color-mix(in srgb,var(--ink) 12%,transparent);--paper:var(--card)}
+[data-skin^="mu-"] body{font-family:"Anuphan",system-ui,sans-serif;background:var(--bg);background-image:none}
+[data-skin^="mu-"] *{box-shadow:none}
+[data-skin^="mu-"] .pix,[data-skin^="mu-"] #amt,[data-skin^="mu-"] #dtxt,[data-skin^="mu-"] .io b,[data-skin^="mu-"] .num,[data-skin^="mu-"] .daily b,[data-skin^="mu-"] .dc b,
+[data-skin^="mu-"] .pop .t,[data-skin^="mu-"] .pop .a,[data-skin^="mu-"] .ie .ia,[data-skin^="mu-"] .rl .v,[data-skin^="mu-"] .rc .rd,[data-skin^="mu-"] .rc .bar,[data-skin^="mu-"] .sedit input,[data-skin^="mu-"] .fold>summary::after{font-family:"Anuphan",system-ui,sans-serif;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
+[data-skin^="mu-"] .px,[data-skin^="mu-"] .slipov .box,[data-skin^="mu-"] .pop{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:0}
+[data-skin^="mu-"] h1{font-weight:600;font-size:28px;letter-spacing:-.01em}
+[data-skin^="mu-"] h2{font-weight:500}
+[data-skin^="mu-"] .btn{border-radius:12px;background:var(--soft);border:0;margin:0}
+[data-skin^="mu-"] .btn:active{transform:scale(.97)}
+[data-skin^="mu-"] .btn:focus-visible,[data-skin^="mu-"] input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[data-skin^="mu-"] .go{border-radius:14px;background:var(--ink);color:var(--card);width:100%;min-height:52px;font-weight:500}
+[data-skin^="mu-"] .bal{background:var(--lt);color:var(--ink);border-radius:26px;border:0}
+[data-skin^="mu-"] .bal,[data-skin^="mu-"] .bal .daily,[data-skin^="mu-"] .mtog{color:var(--ink)}
+[data-skin^="mu-"] .big{font-family:"Anuphan",system-ui,sans-serif;font-weight:600;font-size:clamp(34px,11vw,48px);letter-spacing:-.01em}
+[data-skin^="mu-"] .io div{background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:16px}
+[data-skin^="mu-"] .io b{font-size:18px}
+[data-skin^="mu-"] .meter{background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:99px;overflow:hidden}
+[data-skin^="mu-"] .meter div{background:var(--acc);border-radius:99px}
+[data-skin^="mu-"] .mtog,[data-skin^="mu-"] .bal .btn{background:color-mix(in srgb,var(--card) 60%,transparent);color:var(--ink)}
+[data-skin^="mu-"] #mbox{border-top:1px dashed var(--line)}
+[data-skin^="mu-"] .tabs{background:var(--soft);padding:4px;border-radius:14px;gap:4px}
+[data-skin^="mu-"] .tabs .btn{background:transparent}
+[data-skin^="mu-"] .tabs .on{background:var(--card);color:var(--inc)}
+[data-skin^="mu-"] .tabs .on.ex{background:var(--card);color:var(--red)}
+[data-skin^="mu-"] .in,[data-skin^="mu-"] .sedit input,[data-skin^="mu-"] .more .sedit input{border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:none}
+[data-skin^="mu-"] #amt{font-size:26px;min-height:58px}
+[data-skin^="mu-"] .cat{border-radius:16px;background:var(--card);border:1px solid var(--line)}
+[data-skin^="mu-"] .cat svg{padding:5px;box-sizing:content-box;border-radius:10px;background:var(--soft)}
+[data-skin^="mu-"] .cat.on{background:var(--lt);color:var(--ink);border:2px solid var(--acc)}
+[data-skin^="mu-"] .nchip{border-radius:99px}
+[data-skin^="mu-"] .nchip.on{background:var(--ink);color:var(--card)}
+[data-skin^="mu-"] .cal{border-radius:12px}
+[data-skin^="mu-"] .track,[data-skin^="mu-"] .bbar,[data-skin^="mu-"] .pop .bar2{border-radius:99px;overflow:hidden}
+[data-skin^="mu-"] .fill.inc,[data-skin^="mu-"] .mcol i{background:var(--inc)}
+[data-skin^="mu-"] .mcol i{border-radius:6px 6px 2px 2px}
+[data-skin^="mu-"] .mcol i.o{background:var(--red)}
+[data-skin^="mu-"] .plus{color:var(--inc)}
+[data-skin^="mu-"] .mchart{border-bottom:1px solid var(--line)}
+[data-skin^="mu-"] .catrow,[data-skin^="mu-"] .item,[data-skin^="mu-"] .bud{border-bottom:1px solid var(--line)}
+[data-skin^="mu-"] .catitems{border-left:2px solid var(--line)}
+[data-skin^="mu-"] .ie{border-radius:14px;border-bottom:0}
+[data-skin^="mu-"] .rc{border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+[data-skin^="mu-"] .rc::before,[data-skin^="mu-"] .rc::after{display:none}
+[data-skin^="mu-"] .rc hr,[data-skin^="mu-"] .rc .items{border-top:1px dashed var(--line)}
+[data-skin^="mu-"] .rl .lead{border-bottom:1px dotted var(--line)}
+[data-skin^="mu-"] .rc .rd,[data-skin^="mu-"] .rc .sub,[data-skin^="mu-"] .rc .it small,[data-skin^="mu-"] .rc .bar{color:var(--mute)}
+[data-skin^="mu-"] .rtog .btn{background:var(--soft);color:var(--ink);box-shadow:none}
+[data-skin^="mu-"] .slipov,[data-skin^="mu-"] .imgov{background:rgba(40,32,26,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+[data-skin^="mu-"] .imgov img,[data-skin^="mu-"] .slipov img{border-radius:14px}
+[data-skin^="mu-"] .imgov .btn{background:var(--card);color:var(--ink)}
+[data-skin^="mu-"] .pop .ic{border-radius:14px;background:var(--lt)}
+[data-skin^="mu-"] .more{background:var(--bg)}
+[data-skin^="mu-"] .mitem{border-radius:16px;background:var(--card);border:1px solid var(--line)}
+[data-skin^="mu-"] .icgrid .btn.on{background:var(--lt);outline:2px solid var(--acc)}
+[data-skin^="mu-"] #toast{border-radius:99px}
+[data-skin^="mu-"] .warn{border-radius:12px}
+[data-skin^="mu-"] .logo{image-rendering:auto;border-radius:12px;box-shadow:none}
+[data-skin^="mu-"] .luck{background:var(--card)}
 </style>
-<script>/* ธีมหน้าตา: ?skin=2026 หรือที่เลือกไว้ในแอป */(function(){try{var q=new URLSearchParams(location.search).get('skin');if(q)localStorage.setItem('pw-skin',q=='pixel'?'':q);var k=localStorage.getItem('pw-skin')||'';if(k=='2026'){document.documentElement.dataset.skin='2026';var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap';document.head.appendChild(l);var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#4f46e5';var sw=function(sel,h){var e=document.querySelector(sel);if(e)e.href=h};sw('link[rel=icon]','icon-2026-192.png');sw('link[rel=apple-touch-icon]','apple-touch-icon-2026.png');sw('link[rel=manifest]','manifest-2026.json')}}catch(e){}})();</script>
+<script>/* ธีมหน้าตา: ?skin=... &logo=... หรือที่เลือกไว้ในแอป */(function(){try{
+var P=new URLSearchParams(location.search),q=P.get('skin'),lq=P.get('logo');
+if(q)localStorage.setItem('pw-skin',q=='pixel'?'':q);if(lq)localStorage.setItem('pw-logo',lq);
+var k=localStorage.getItem('pw-skin')||'',d=document.documentElement,F='https://fonts.googleapis.com/css2?family=';
+var MU={'mu-sand':['#f6efe6','cat'],'mu-sage':['#f1f3ea','gourd'],'mu-rose':['#f8eeec','beads'],'mu-sky':['#eef2f6','fish'],'mu-ochre':['#f8f2e3','bag']};
+var ic=null,man=null,col=null,font=null;
+if(k=='2026'){ic=['icon-2026-192.png','apple-touch-icon-2026.png'];man='manifest-2026.json';col='#4f46e5';font=F+'Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap'}
+else if(MU[k]){var o=localStorage.getItem('pw-logo')||MU[k][1],p=k.slice(3);if(!/^(cat|bag|gourd|fish|beads)$/.test(o))o=MU[k][1];
+  ic=['mu/'+o+'-'+p+'-192.png','mu/'+o+'-'+p+'-180.png'];man='mu/manifest-'+o+'-'+p+'.json';col=MU[k][0];font=F+'Anuphan:wght@300;400;500;600&display=swap';window.__muLogo=o}
+else k='';
+if(k)d.dataset.skin=k;window.__skinIcon=ic?ic[0]:'icon-192.png';
+if(font){var l=document.createElement('link');l.rel='stylesheet';l.href=font;document.head.appendChild(l)}
+var sw=function(sel,h){var e=document.querySelector(sel);if(e)e.setAttribute(sel.indexOf('meta')==0?'content':'href',h)};
+if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('link[rel=manifest]',man);sw('meta[name=theme-color]',col)}
+}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1><img class="logo" id="logo" src="icon-192.png" alt="" width="40" height="40">กระเป๋าพิกเซล</h1>
+  <h1><img class="logo" id="logo" src="icon-192.png" alt="" width="40" height="40"><script>document.getElementById('logo').src=window.__skinIcon||'icon-192.png'</script>สายมู01</h1>
   <button class="btn" id="morebtn" aria-haspopup="dialog" aria-controls="more">&#9776; อื่น ๆ</button>
   <div class="month">
     <button class="btn pix" id="prev" aria-label="เดือนก่อน">&lt;</button>
@@ -308,6 +400,17 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
     <button class="btn pix" id="next" aria-label="เดือนถัดไป">&gt;</button>
   </div>
 </header>
+<section class="px luck" id="luck">
+  <details class="fold" id="luckd" open>
+    <summary><h2>ดวงวันนี้ · <span id="lday"></span></h2></summary>
+    <div id="lcolors"></div>
+    <div class="lnum">
+      <div><small>เลขกำลังวัน</small><b id="lpow"></b></div>
+      <div><small>เลขนำโชควันนี้</small><b id="llucky"></b></div>
+    </div>
+    <p class="note">สีเสื้อมงคลอ้างอิงตารางปี 2569 ตามคัมภีร์มหาทักษา (จาก OFM) · เลขนำโชคสุ่มใหม่ทุกวันเพื่อความสนุก ไม่ใช่คำทำนาย</p>
+  </details>
+</section>
 
 <section class="px bal">
   <small id="daytitle">วันนี้</small>
@@ -437,9 +540,15 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 <section class="px" data-page="settings">
   <h2>ธีมหน้าตาแอป</h2>
   <div class="skinpick" id="skinpick">
-    <button class="btn sk-px" data-skin="" aria-pressed="false"><img src="icon-192.png" alt=""><span>พิกเซล (เดิม)</span></button>
-    <button class="btn sk-26" data-skin="2026" aria-pressed="false"><img src="icon-2026-192.png" alt=""><span>2026 กระจกใส</span></button>
+    <button class="btn" data-skin="mu-sand" aria-pressed="false"><img src="mu/cat-sand-192.png" alt=""><span>ดินเผา</span></button>
+    <button class="btn" data-skin="mu-sage" aria-pressed="false"><img src="mu/gourd-sage-192.png" alt=""><span>เขียวเสจ</span></button>
+    <button class="btn" data-skin="mu-rose" aria-pressed="false"><img src="mu/beads-rose-192.png" alt=""><span>ชมพูฝุ่น</span></button>
+    <button class="btn" data-skin="mu-sky" aria-pressed="false"><img src="mu/fish-sky-192.png" alt=""><span>ฟ้าหมอก</span></button>
+    <button class="btn" data-skin="mu-ochre" aria-pressed="false"><img src="mu/bag-ochre-192.png" alt=""><span>ขมิ้น</span></button>
+    <button class="btn" data-skin="2026" aria-pressed="false"><img src="icon-2026-192.png" alt=""><span>2026 กระจกใส</span></button>
+    <button class="btn" data-skin="" aria-pressed="false"><img src="icon-192.png" alt=""><span>พิกเซล</span></button>
   </div>
+  <div id="logopickbox" hidden><label>โลโก้ของมงคล</label><div class="logopick" id="logopick"></div></div>
   <p class="note">เปลี่ยนแค่หน้าตา ข้อมูลและการทำงานเหมือนเดิมทุกอย่าง</p>
   <h2 style="margin-top:18px">Google Sheets</h2>
   <p class="note" id="sheetstate" style="margin-top:0">กำลังโหลดข้อมูลจากชีต…</p>
@@ -728,7 +837,7 @@ async function receiptJpeg(d){
   for(let x=30;x<W-30;x+=zz*2){g.lineTo(x+zz,top-zz);g.lineTo(x+zz*2,top)}g.lineTo(W-30,bot);
   for(let x=W-30;x>30;x-=zz*2){g.lineTo(x-zz,bot+zz);g.lineTo(x-zz*2,bot)}g.closePath();g.fill();
   const PX='"Press Start 2P",monospace',TH='Mitr,system-ui,sans-serif';
-  let y=top+64;g.textAlign='center';g.fillStyle=INK;g.font='600 34px '+TH;g.fillText('กระเป๋าพิกเซล',W/2,y);
+  let y=top+64;g.textAlign='center';g.fillStyle=INK;g.font='600 34px '+TH;g.fillText('สายมู01',W/2,y);
   y+=40;g.font='400 22px '+TH;g.fillStyle=MUTE;g.fillText('ใบเสร็จประจำวัน',W/2,y);
   y+=38;g.font='16px '+PX;g.fillStyle=INK;g.fillText(toDMY(d),W/2,y);
   const dash=yy=>{g.fillStyle=LINE;for(let x=P;x<W-P;x+=18)g.fillRect(x,yy,10,4)};
@@ -898,7 +1007,7 @@ async function slipFlow(file){
 let pendingAdd=null;
 {const q=new URLSearchParams(location.search);if(q.get('add')){pendingAdd={t:q.get('t')||'ex',amount:parseFloat(q.get('a'))||null,ts:+q.get('ts')||Date.now(),note:q.get('n')||'',pid:q.get('pid')||''};
   ['add','t','a','ts','n','pid'].forEach(k=>q.delete(k));try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}catch(e){}}}
-function openAdd(info){const ov=entryOverlay(info.title||'บันทึกเข้ากระเป๋าพิกเซล');ov.querySelector('#sst').textContent=info.src?('จาก '+info.src):'';
+function openAdd(info){const ov=entryOverlay(info.title||'บันทึกเข้าสายมู01');ov.querySelector('#sst').textContent=info.src?('จาก '+info.src):'';
   fillEntry(ov,info,()=>{if(info.pid&&window.AndroidPW){try{AndroidPW.remove(info.pid)}catch(e){}renderPending()}})}
 // กล่อง "รอบันทึก" (เฉพาะแอป Android: รายการจากแจ้งเตือนธนาคารที่กด "ไม่บันทึก" ไว้)
 function renderPending(){
@@ -1012,7 +1121,7 @@ function budgetAlert(rec){
 const notifOn=()=>{try{return localStorage.getItem('pw-notif')=='1'}catch(e){return false}};
 async function sysNotify(msg){
   if(!notifOn()||!('Notification' in window)||Notification.permission!='granted'||!('serviceWorker' in navigator))return;
-  try{const reg=await navigator.serviceWorker.ready;reg.showNotification('กระเป๋าพิกเซล',{body:'✅ '+msg,icon:'icon-192.png',badge:'icon-192.png',tag:'pw-save'})}catch(e){}
+  try{const reg=await navigator.serviceWorker.ready;reg.showNotification('สายมู01',{body:'✅ '+msg,icon:'icon-192.png',badge:'icon-192.png',tag:'pw-save'})}catch(e){}
 }
 const notifLabel=()=>{$('notif').textContent=notifOn()&&window.Notification&&Notification.permission=='granted'?'ปิดแจ้งเตือนบนโทรศัพท์':'เปิดแจ้งเตือนบนโทรศัพท์'};
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1124,7 +1233,7 @@ $('bkcsv').onclick=()=>{
   const rows=[['วันที่','ประเภท','หมวดหมู่','จำนวนเงิน','โน้ต','เวลาบันทึก']].concat([...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id).map(x=>{const t=new Date(x.id);
     return [toDMY(x.d),x.t=='in'?'รายรับ':'รายจ่าย',catName(x.t,x.c),x.a,x.n||'',x.id>1e12?String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):'']}));
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='กระเป๋าพิกเซล-'+iso(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='สายมู01-'+iso(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('bkinfo').textContent='สร้างไฟล์แล้ว '+tx.length+' รายการ';
 };
 applyLayout();
@@ -1139,12 +1248,52 @@ function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-sto
   const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 
-// เลือกธีมหน้าตา
-function renderSkin(){const k=document.documentElement.dataset.skin||'';document.querySelectorAll('#skinpick [data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))}
-document.getElementById('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}
-  const u=new URL(location.href);u.searchParams.delete('skin');location.replace(u.toString())};
-renderSkin();
-if(document.documentElement.dataset.skin==='2026')document.getElementById('logo').src='icon-2026-192.png';
+// เลือกธีมหน้าตาและโลโก้
+(function(){
+  const d=document.documentElement,g=id=>document.getElementById(id),cur=d.dataset.skin||'';
+  g('skinpick').querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===cur)));
+  const reload=()=>{const u=new URL(location.href);u.searchParams.delete('skin');u.searchParams.delete('logo');location.replace(u.toString())};
+  g('skinpick').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;try{localStorage.setItem('pw-skin',b.dataset.skin)}catch(x){}reload()};
+  if(/^mu-/.test(cur)){
+    const p=cur.slice(3),O=[['cat','แมวกวัก'],['bag','ถุงเงิน'],['gourd','น้ำเต้า'],['fish','ปลาตะเพียน'],['beads','กำไลหิน']];
+    g('logopickbox').hidden=false;
+    g('logopick').innerHTML=O.map(([k,n])=>`<button class="btn" data-logo="${k}" aria-pressed="${k===window.__muLogo}"><img src="mu/${k}-${p}-192.png" alt=""><span>${n}</span></button>`).join('');
+    g('logopick').onclick=e=>{const b=e.target.closest('[data-logo]');if(!b)return;try{localStorage.setItem('pw-logo',b.dataset.logo)}catch(x){}reload()};
+  }
+})();
+
+// ดวงวันนี้: สีเสื้อมงคลตามวัน (ตารางปี 2569 อ้างอิงมหาทักษา จาก OFM) + เลขกำลังวัน + เลขนำโชคสุ่มประจำวัน
+(function(){
+  const g=id=>document.getElementById(id);if(!g('luck'))return;
+  const C={'ขาว':'#f7f7f2','ครีม':'#f3e7cc','เบจ':'#d9c7a7','ม่วงเปลือกมังคุด':'#4b2a3a','ดำ':'#1f1f1f','เขียวอ่อน':'#b9d8a7','เทา':'#9a9a9a','น้ำเงิน':'#24407a','ฟ้า':'#8ec5e8',
+    'เขียวใบไม้':'#4f8a3c','เขียวขี้ม้า':'#6b7a3a','ม่วงเข้ม':'#4a2c6b','เทาเข้ม':'#555555','ส้มอิฐ':'#b5583a','น้ำตาลทอง':'#a8772f','แดงเพลิง':'#e0301e',
+    'ส้มปะการัง':'#ff7f61','ทอง':'#d4af37','น้ำเงินเข้ม':'#1b2f5e','กรมท่า':'#1f2f4f','ชมพูกลีบบัว':'#e9a3b5','แดงสด':'#e02424','เทาควันบุหรี่':'#7d7d7d',
+    'ส้มแสด':'#f26a21','เหลืองอำพัน':'#f0a500','ขาวนวล':'#f7f1e1','เหลืองอ่อน':'#f7e58f','ชมพูทุกเฉด':'#f2a7c3','แดงเลือดหมู':'#7b1e22','ชมพู':'#f4a6c0',
+    'มุก':'#eae6dc','บรอนซ์เงิน':'#b8b8b0','เขียวทุกโทน':'#4caf50','ม่วง':'#8e5bb5','ชมพูพาสเทล':'#f8c8d8','เขียวมิ้นต์':'#98e2c6','เขียวสด':'#2ecc40',
+    'ส้ม':'#f28c28','พีช':'#ffcba4','น้ำตาล':'#7a5230','ฟ้าคราม':'#3a6ea5','แดงเข้ม':'#8b0000','ทับทิม':'#9b111e'};
+  const T=[ // อาทิตย์..เสาร์: เงินทอง | งาน/อำนาจ | รัก/เสน่ห์ | ห้ามใส่
+    ['ขาว,ครีม,เบจ','ม่วงเปลือกมังคุด,ดำ','เขียวอ่อน,เทา','น้ำเงิน,ฟ้า'],
+    ['เขียวใบไม้,เขียวขี้ม้า','ดำ,ม่วงเข้ม,เทาเข้ม','ส้มอิฐ,น้ำตาลทอง','แดงเพลิง'],
+    ['ส้มปะการัง,ทอง','น้ำเงินเข้ม,กรมท่า','ชมพูกลีบบัว,แดงสด','ขาว,ครีม'],
+    ['เทาควันบุหรี่,ดำ','ส้มแสด,เหลืองอำพัน','ขาวนวล,เหลืองอ่อน','ชมพูทุกเฉด'],
+    ['แดงเลือดหมู,ชมพู','ขาว,มุก,บรอนซ์เงิน','เขียวทุกโทน','ม่วง,ดำ'],
+    ['ชมพูพาสเทล','เขียวมิ้นต์,เขียวสด','ส้ม,พีช','เทา,น้ำตาล'],
+    ['น้ำเงิน,ฟ้าคราม','แดงเข้ม,ทับทิม','ม่วง,ดำ','เขียวสด']];
+  const DAY=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],L=['เงินทอง','งาน/อำนาจ','รัก/เสน่ห์','ห้ามใส่'];
+  function show(){
+    const now=new Date(),w=now.getDay(),key=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+    g('lday').textContent='วัน'+DAY[w]+' '+now.getDate()+'/'+(now.getMonth()+1);
+    g('lcolors').innerHTML=T[w].map((c,i)=>`<div class="lrow${i==3?' bad':''}"><span>${L[i]}</span><span>${c.split(',').map(n=>`<span class="cc"><i class="dot" style="background:${C[n]||'#ccc'}"></i>${n}</span>`).join('')}</span></div>`).join('');
+    g('lpow').textContent=String(w+1);
+    let x=key*2654435761%4294967296;const r=()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296};
+    g('llucky').textContent=[0,0,0].map(()=>Math.floor(r()*10)).join(' ');
+    g('luck').dataset.key=key;
+  }
+  show();
+  try{if(localStorage.getItem('pw-luck')==='0')g('luckd').open=false}catch(e){}
+  g('luckd').addEventListener('toggle',()=>{try{localStorage.setItem('pw-luck',g('luckd').open?'1':'0')}catch(e){}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()});
+})();
 </script>
 </body>
 </html>

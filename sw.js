@@ -1,4 +1,4 @@
-// กระเป๋าพิกเซล: ตัวช่วยแจ้งเตือน (service worker)
+// สายมู01: ตัวช่วยแจ้งเตือน (service worker)
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
@@ -7,7 +7,7 @@ const receiptDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bang
 
 self.addEventListener('push', e => {
   const d = receiptDay(), [y, m, dd] = d.split('-');
-  e.waitUntil(self.registration.showNotification('กระเป๋าพิกเซล', {
+  e.waitUntil(self.registration.showNotification('สายมู01', {
     body: '🧾 ใบเสร็จรายวันของวันที่ ' + dd + '/' + m + '/' + y + ' พร้อมแล้ว แตะเพื่อดูและบันทึกลงอัลบั้ม',
     icon: 'icon-192.png', badge: 'icon-192.png', tag: 'pw-rcpt-' + d, data: { receipt: d }
   }));
