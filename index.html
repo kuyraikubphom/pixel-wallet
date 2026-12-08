@@ -354,7 +354,7 @@ const status=t=>{$('sheetstate').textContent=t};
 async function load(){
   if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
-  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.budgets&&typeof r.budgets=='object'){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
+  try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
     renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}}
