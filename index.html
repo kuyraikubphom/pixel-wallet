@@ -401,7 +401,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   </div>
 </header>
 <section class="px luck" id="luck">
-  <details class="fold" id="luckd" open>
+  <details class="fold" id="luckd" data-fold="luck" data-def="1" open>
     <summary><h2>ดวงวันนี้ · <span id="lday"></span></h2></summary>
     <div id="lcolors"></div>
     <div class="lnum">
@@ -1170,7 +1170,7 @@ $('notif').onclick=async()=>{
 notifLabel();
 $('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^&#]+)/);if(m)v=decodeURIComponent(m[1]);if(!v)return;K=v;try{localStorage.setItem('pw-k',K)}catch(e){}$('keybox').hidden=true;load()};
 document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fold;
-  try{f.open=localStorage.getItem(key)=='1'}catch(e){}
+  try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
 const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
@@ -1290,8 +1290,6 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
     g('luck').dataset.key=key;
   }
   show();
-  try{if(localStorage.getItem('pw-luck')==='0')g('luckd').open=false}catch(e){}
-  g('luckd').addEventListener('toggle',()=>{try{localStorage.setItem('pw-luck',g('luckd').open?'1':'0')}catch(e){}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()});
 })();
 </script>
