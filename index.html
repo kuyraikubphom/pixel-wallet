@@ -183,6 +183,15 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .daily b{font-family:"Press Start 2P";font-size:13px}
 .daily small{display:block;font-size:13px;opacity:.8}
 .daily.over b{color:var(--red)}
+.more{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:18px;align-content:start;max-width:560px;margin:0 auto}
+.mbar{display:flex;align-items:center;gap:12px}.mbar h2{margin:0}
+.mgrid{display:grid;gap:12px}
+.mitem{display:grid;gap:2px;text-align:left;padding:14px 16px;min-height:64px}
+.more .sedit input{box-shadow:inset 0 0 0 3px var(--ink)}
+.more .start .btn,.more .sedit .btn{background:var(--soft)}
+.more .start{margin:0 0 12px}
+.mitem b{font-weight:500}.mitem span{font-size:13px;opacity:.75}
+#morebtn{margin-left:auto}
 .empty{text-align:center;color:var(--mute);padding:20px 0}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -199,6 +208,7 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 <div class="wrap">
 <header>
   <h1>กระเป๋าพิกเซล</h1>
+  <button class="btn" id="morebtn" aria-haspopup="dialog" aria-controls="more">&#9776; อื่น ๆ</button>
   <div class="month">
     <button class="btn pix" id="prev" aria-label="เดือนก่อน">&lt;</button>
     <span id="mlabel"></span>
@@ -209,8 +219,6 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
 <section class="px bal">
   <small>คงเหลือเดือนนี้</small>
   <div class="big pix" id="balance">฿0</div>
-  <div class="start">เงินตั้งต้น <b class="pix" id="startv" style="font-size:13px">฿0</b> <span id="startsrc" style="opacity:.8;font-size:13px"></span><button class="btn" id="sbtn">แก้</button></div>
-  <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ตั้งเงินตั้งต้นเดือนนี้เป็น 0">ตั้งเป็น 0</button></div>
   <div class="meter" id="meter" title="ใช้ไปแล้ว"><div id="meterf" style="width:0"></div></div>
   <div class="daily" id="daily" hidden></div>
   <div class="io">
@@ -253,35 +261,55 @@ textarea.in{min-height:120px;font-family:monospace;font-size:13px}
   <div class="rcpts" id="rcpts"></div>
 </section>
 
-<details class="px fold" data-fold="cats">
-  <summary><h2>สรุปตามหมวดหมู่</h2></summary>
-  <div class="tabs" style="margin-bottom:12px">
-    <button class="btn on ex" id="sex">รายจ่าย</button>
-    <button class="btn" id="sin">รายรับ</button>
-  </div>
-  <div class="donut" id="donutbox"><svg id="donut" viewBox="0 0 40 40" shape-rendering="crispEdges" role="img" aria-label="สัดส่วนตามหมวดหมู่"></svg><div class="dc"><b id="dpct"></b><span id="dlab"></span></div></div>
-  <div class="bars" id="bars"></div>
-</details>
 
-<details class="px fold" data-fold="budget">
-  <summary><h2>งบรายหมวด</h2></summary>
-  <p class="note" style="margin-top:-6px">ตั้งงบต่อเดือนของแต่ละหมวด แอปจะเตือนเมื่อใช้ถึง 50%, 80% และ 100%</p>
-  <div id="budgets"></div>
-</details>
 
-<details class="px fold" data-fold="trend">
-  <summary><h2>รายรับรายจ่าย 6 เดือนล่าสุด</h2></summary>
-  <div class="mchart" id="mchart"></div>
-  <div class="mlab" id="mlab"></div>
-  <div class="legend"><span><i class="sw" style="background:var(--mid)"></i>รายรับ</span><span><i class="sw" style="background:var(--red)"></i>รายจ่าย</span></div>
-</details>
+
+
+
 
 <details class="px fold" data-fold="list">
   <summary><h2>รายการรายวัน</h2></summary>
   <div id="list"></div>
 </details>
 
-<section class="px">
+
+</div>
+<div class="more" id="more" hidden role="dialog" aria-modal="true" aria-labelledby="moretitle">
+<div class="mbar"><button class="btn" id="moreback">&lt; กลับ</button><h2 id="moretitle">เมนูอื่น ๆ</h2></div>
+<div class="mgrid" id="mgrid">
+  <button class="btn mitem" data-open="cats"><b>สรุปตามหมวดหมู่</b><span>วงกลมสัดส่วนรายจ่าย/รายรับ</span></button>
+  <button class="btn mitem" data-open="trend"><b>กราฟ 6 เดือน</b><span>เทียบรายรับรายจ่ายย้อนหลัง</span></button>
+  <button class="btn mitem" data-open="budget"><b>งบรายหมวด</b><span>ตั้งงบและดูเปอร์เซ็นต์ที่ใช้</span></button>
+  <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
+  <button class="btn mitem" data-open="settings"><b>ชีตและการตั้งค่า</b><span>Google Sheets, แจ้งเตือน, สลิปอัตโนมัติ</span></button>
+</div>
+<section class="px" data-page="cats">
+  <h2>สรุปตามหมวดหมู่</h2>
+  <div class="tabs" style="margin-bottom:12px">
+    <button class="btn on ex" id="sex">รายจ่าย</button>
+    <button class="btn" id="sin">รายรับ</button>
+  </div>
+  <div class="donut" id="donutbox"><svg id="donut" viewBox="0 0 40 40" shape-rendering="crispEdges" role="img" aria-label="สัดส่วนตามหมวดหมู่"></svg><div class="dc"><b id="dpct"></b><span id="dlab"></span></div></div>
+  <div class="bars" id="bars"></div>
+</section>
+<section class="px" data-page="budget">
+  <h2>งบรายหมวด</h2>
+  <p class="note" style="margin-top:-6px">ตั้งงบต่อเดือนของแต่ละหมวด แอปจะเตือนเมื่อใช้ถึง 50%, 80% และ 100%</p>
+  <div id="budgets"></div>
+</section>
+<section class="px" data-page="trend">
+  <h2>รายรับรายจ่าย 6 เดือนล่าสุด</h2>
+  <div class="mchart" id="mchart"></div>
+  <div class="mlab" id="mlab"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--mid)"></i>รายรับ</span><span><i class="sw" style="background:var(--red)"></i>รายจ่าย</span></div>
+</section>
+<section class="px" data-page="start">
+  <h2>เงินตั้งต้นเดือนนี้</h2>
+  <p class="note" style="margin-top:-6px">ทุกเดือนใหม่เริ่มที่ 0 ตั้งเองได้ถ้ามีเงินเก็บยกมา</p>
+  <div class="start">เงินตั้งต้น <b class="pix" id="startv" style="font-size:13px">฿0</b> <span id="startsrc" style="opacity:.8;font-size:13px"></span><button class="btn" id="sbtn">แก้</button></div>
+  <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ตั้งเงินตั้งต้นเดือนนี้เป็น 0">ตั้งเป็น 0</button></div>
+</section>
+<section class="px" data-page="settings">
   <h2>Google Sheets</h2>
   <p class="note" id="sheetstate" style="margin-top:0">กำลังโหลดข้อมูลจากชีต…</p>
   <div class="acts">
@@ -357,14 +385,14 @@ async function gs(fn,arg){
 }
 const status=t=>{$('sheetstate').textContent=t};
 async function load(){
-  if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;return}
+  if(!K){status('ยังไม่มีรหัสแอป ให้เปิดจากลิงก์ที่มีรหัส หรือวางรหัสด้านล่าง');$('keybox').hidden=false;openMore('settings');return}
   status('กำลังโหลดข้อมูลจากชีต…');$('save').disabled=true;
   try{const r=await gs('getData');tx=r.tx||[];starts=r.starts||{};if(r.catmap&&typeof r.catmap=='object'){catmap={...r.catmap,...catmap};try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}if(Object.keys(catmap).length>Object.keys(r.catmap).length)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
     if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
     status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
     renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}}
-  catch(e){status('โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message||e)+' ลองกด "โหลดข้อมูลใหม่"');if(/รหัส/.test(e&&e.message))$('keybox').hidden=false}
+  catch(e){status('โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message||e)+' ลองกด "โหลดข้อมูลใหม่"');toast('โหลดข้อมูลไม่สำเร็จ ดูรายละเอียดในเมนูอื่น ๆ',3000);if(/รหัส/.test(e&&e.message)){$('keybox').hidden=false;openMore('settings')}}
   $('save').disabled=false;
 }
 function payload(){
@@ -831,6 +859,21 @@ $('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^
 document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fold;
   try{f.open=localStorage.getItem(key)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
+// เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
+const MORE_T={cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
+let morePage=null;
+function openMore(page){
+  morePage=page||null;$('more').hidden=false;document.body.style.overflow='hidden';
+  $('mgrid').hidden=!!morePage;$('moretitle').textContent=morePage?MORE_T[morePage]:'เมนูอื่น ๆ';
+  document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=x.dataset.page!=morePage);
+  $('more').scrollTop=0;render();
+}
+function closeMore(){$('more').hidden=true;document.body.style.overflow='';morePage=null;$('morebtn').focus()}
+$('morebtn').onclick=()=>openMore();
+$('moreback').onclick=()=>morePage?openMore():closeMore();
+$('mgrid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openMore(b.dataset.open)};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('more').hidden)closeMore()});
+document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=true);
 resetForm();renderCats();render();load();
 }
 </script>
