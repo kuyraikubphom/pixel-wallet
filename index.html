@@ -392,12 +392,18 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 .locked>*:not(h2):not(.lockcard){display:none!important}
 .lockcard{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px;border:2px dashed var(--mid);margin:6px 0}
 .mitem b[data-pro]:not([data-pro=""])::after{content:attr(data-pro);font-size:11px;margin-left:6px;padding:1px 6px;border:1px solid currentColor;vertical-align:2px}
-.plans{display:grid;gap:8px}.plans div{display:grid;gap:2px;padding:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.plans small{color:var(--mute);font-size:14px}
+.plans{display:grid;gap:8px}.plans div{display:grid;gap:2px;padding:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.plans small{color:var(--ink);opacity:.72;font-size:14px}
 :root[data-skin] .plans div,:root[data-skin] .lockcard{border-radius:14px}
 .planrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.planrow b{font-size:22px}.planrow small{color:var(--mute)}
 .chks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}.chk{display:inline-flex;gap:6px;align-items:center;font-size:15px}
 .skinpick .btn.lk{opacity:.72}.skinpick .btn.lk span::after{content:" 🔒";}
 select.in{appearance:auto}
+
+/* ตัวอย่างสีแต่ละธีม */
+.skinpick .btn .tpv{width:100%;aspect-ratio:1/.72;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;border:1px solid rgba(0,0,0,.06)}
+.skinpick .btn .tpv .tc{width:58%;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.skinpick .btn .tpv .tc img{width:74%;height:74%;border-radius:0;margin:0}
+.skinpick .btn .tpv i{position:absolute;right:9px;bottom:8px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
 </style>
 <script>/* ธีมหน้าตา: ?skin=... &logo=... หรือที่เลือกไว้ในแอป */(function(){try{
 var P=new URLSearchParams(location.search),q=P.get('skin'),lq=P.get('logo');
@@ -685,6 +691,7 @@ try{if(K)localStorage.setItem('pw-k',K)}catch(e){}
 // ลูกค้า Pro ใช้ชีตของตัวเอง: ลิงก์เชื่อมต่อมี ?api=<ลิงก์ Apps Script ของลูกค้า>&k=<รหัส>
 let API=DEF_API;try{const a=new URLSearchParams(location.search).get('api');if(a&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a))localStorage.setItem('pw-api',a);API=localStorage.getItem('pw-api')||DEF_API}catch(e){}
 const OWNER=!!K&&API===DEF_API; // เจ้าของแอป (ใช้ได้ทุกอย่าง)
+if(!OWNER){['ex','in'].forEach(t=>{const i=BASE[t].findIndex(c=>c[0]=='smoke');if(i>=0)BASE[t].splice(i,1)});rebuildCats()} // ลูกค้าไม่มีหมวดบุหรี่
 
 /* ---------- แพ็กเกจ: เริ่มต้น / Pro / Premium / ธีม  ตรวจรหัสปลดล็อกด้วยลายเซ็นดิจิทัล (ปลอมไม่ได้) ---------- */
 const LIC_PUB='BOAl-ds4-RvC6Mp0XsChT6HjNZRmZnusyzsNv12oGjwZNz3toqapo5s1OqIUfPUs47DHdSv5iKKE8d-jUWM7-1U';
@@ -1331,7 +1338,7 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'ชีตและการตั้งค่า'};
+const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'แพ็กเกจและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
   if(page=='catset'){catDel=null;setTimeout(renderCatSet)}
@@ -1348,7 +1355,7 @@ $('mgrid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openMore(b.d
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('more').hidden)closeMore()});
 document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=true);
 // จัดหน้าแรกเอง: แต่ละส่วนอยู่หน้าแรกหรือในเมนูก็ได้ (จำไว้ในเครื่อง)
-const SECS=[['rcpt','ใบเสร็จรายวัน'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['cats','สรุปตามหมวดหมู่'],['budget','งบรายหมวด'],['trend','กราฟ 6 เดือน'],['start','เงินตั้งต้น'],['settings','ชีตและการตั้งค่า']];
+const SECS=[['rcpt','ใบเสร็จรายวัน'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['cats','สรุปตามหมวดหมู่'],['budget','งบรายหมวด'],['trend','กราฟ 6 เดือน'],['start','เงินตั้งต้น'],['settings','แพ็กเกจและการตั้งค่า']];
 const getHome=()=>{try{const v=JSON.parse(localStorage.getItem('pw-home'));if(Array.isArray(v))return v}catch(e){}return ['rcpt']};
 function applyLayout(){
   const home=getHome();
@@ -1425,7 +1432,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796786584';
+const BUILD='b1796791168';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
@@ -1439,7 +1446,10 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
 // เลือกธีมหน้าตาและโลโก้
 (function(){
   const d=document.documentElement,g=id=>document.getElementById(id),cur=d.dataset.skin||'';
-  g('skinpick').querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===cur)));
+  const PAL={'mu-sand':['#f6efe6','#fffaf4','#c8795a'],'mu-sage':['#f1f3ea','#fbfcf7','#8fa682'],'mu-rose':['#f8eeec','#fffafa','#cf968f'],'mu-sky':['#eef2f6','#fbfdff','#86a0ba'],'mu-ochre':['#f8f2e3','#fffbf1','#cf9e45'],'2026':['#f4f3ef','#ffffff','#7c3aed'],'':['#f3eed6','#fbf8ea','#6f8a5a']};
+  g('skinpick').querySelectorAll('[data-skin]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.skin===cur));
+    const p=PAL[b.dataset.skin];if(!p)return;const im=b.querySelector('img'),nm=b.querySelector('span');
+    b.innerHTML=`<span class="tpv" style="background:${p[0]}"><span class="tc" style="background:${p[1]}">${im?im.outerHTML:''}</span><i style="background:${p[2]}"></i></span>`+(nm?nm.outerHTML:'');});
   const reload=()=>{const u=new URL(location.href);u.searchParams.delete('skin');u.searchParams.delete('logo');location.replace(u.toString())};
   const okSkin=k=>!window.__can||window.__can.theme(k||'pixel');
   const markLk=()=>g('skinpick').querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('lk',!okSkin(b.dataset.skin)));markLk();document.addEventListener('pw-ent',markLk);
