@@ -60,6 +60,14 @@ box-shadow:0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),-3px 0 0 0 var(--ink),3px 
 .dbleft{text-align:center;margin-top:6px}
 .dbleft small{color:var(--mute)}
 .dbleft .big{margin:2px 0 0}
+.sumtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.sumtabs .btn{padding:12px 2px;font-size:15px}
+.sumtabs .btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sumlabel{text-align:center;font-size:16px;color:var(--mute);margin:2px 0 12px}
+.sumnet{text-align:center;margin:8px 0 2px}
+.sumnet span{font-family:"Press Start 2P";font-size:20px}
+.sumnet small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+#sumbreak .sub{margin-top:14px}
 .io b{display:block;font-family:"Press Start 2P";font-size:13px;margin-top:4px;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
 .tabs .on{background:var(--ink);color:var(--card)}
@@ -536,9 +544,8 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <button class="btn mitem" data-open="layout"><b>จัดหน้าแรก</b><span>เลือกเองว่าส่วนไหนอยู่หน้าแรก ส่วนไหนอยู่ในเมนู</span></button>
   <button class="btn mitem" data-open="rcpt"><b>ใบเสร็จรายวัน</b><span>ใบเสร็จของแต่ละวัน ดาวน์โหลดรูป</span></button>
   <button class="btn mitem" data-open="catset"><b>หมวดหมู่</b><span>เพิ่มหมวดของคุณเอง พร้อมเลือกไอคอน</span></button>
+  <button class="btn mitem" data-open="summary"><b>สรุป</b><span>รายวัน สัปดาห์ เดือน ปี พร้อมกราฟ</span></button>
   <button class="btn mitem" data-open="list"><b>รายการรายวัน</b><span>ดู แก้ไข หรือลบรายการ</span></button>
-  <button class="btn mitem" data-open="cats"><b>สรุปตามหมวดหมู่</b><span>วงกลมสัดส่วนรายจ่าย/รายรับ</span></button>
-  <button class="btn mitem" data-open="trend"><b>กราฟ 6 เดือน</b><span>เทียบรายรับรายจ่ายย้อนหลัง</span></button>
   <button class="btn mitem" data-open="budget"><b>งบรายหมวด</b><span>ตั้งงบและดูเปอร์เซ็นต์ที่ใช้</span></button>
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
   <button class="btn mitem" data-open="backup"><b>สำรองข้อมูล</b><span>ดาวน์โหลดรายการทั้งหมดเป็นไฟล์</span></button>
@@ -567,30 +574,28 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <div class="acts"><button class="btn go" id="bkcsv">ดาวน์โหลดไฟล์สำรอง (.csv)</button><button class="btn" id="bkimp">นำเข้าจากไฟล์สำรอง</button><input type="file" id="bkfile" accept=".csv,text/csv" hidden></div>
   <p class="note" id="bkinfo"></p>
 </section>
+<section class="px" data-page="summary">
+  <h2>สรุป</h2>
+  <div class="sumtabs" id="sumtabs">
+    <button class="btn" data-sum="day">รายวัน</button>
+    <button class="btn" data-sum="week">สัปดาห์</button>
+    <button class="btn" data-sum="month">เดือน</button>
+    <button class="btn" data-sum="year">ปี</button>
+  </div>
+  <div class="sumhead" id="sumhead"></div>
+  <div class="sumtot" id="sumtot"></div>
+  <div id="sumchart"></div>
+  <div id="sumbreak"></div>
+</section>
 <section class="px" data-page="list">
   <h2>รายการรายวัน</h2>
   <p class="note" style="margin-top:-6px">แตะหมวดเพื่อดูรายการ แล้วแตะรายการเพื่อแก้ราคา โน้ต หรือลบ</p>
   <div id="list"></div>
 </section>
-<section class="px" data-page="cats">
-  <h2>สรุปตามหมวดหมู่</h2>
-  <div class="tabs" style="margin-bottom:12px">
-    <button class="btn on ex" id="sex">รายจ่าย</button>
-    <button class="btn" id="sin">รายรับ</button>
-  </div>
-  <div class="donut" id="donutbox"><svg id="donut" viewBox="0 0 40 40" shape-rendering="crispEdges" role="img" aria-label="สัดส่วนตามหมวดหมู่"></svg><div class="dc"><b id="dpct"></b><span id="dlab"></span></div></div>
-  <div class="bars" id="bars"></div>
-</section>
 <section class="px" data-page="budget">
   <h2>งบรายหมวด</h2>
   <p class="note" style="margin-top:-6px">ตั้งงบต่อเดือนของแต่ละหมวด แอปจะเตือนเมื่อใช้ถึง 50%, 80% และ 100%</p>
   <div id="budgets"></div>
-</section>
-<section class="px" data-page="trend">
-  <h2>รายรับรายจ่าย 6 เดือนล่าสุด</h2>
-  <div class="mchart" id="mchart"></div>
-  <div class="mlab" id="mlab"></div>
-  <div class="legend"><span><i class="sw" style="background:var(--mid)"></i>รายรับ</span><span><i class="sw" style="background:var(--red)"></i>รายจ่าย</span></div>
 </section>
 <section class="px" data-page="start">
   <h2>เงินตั้งต้นเดือนนี้</h2>
@@ -921,26 +926,8 @@ function render(){
    const other=curKey()!=td.slice(0,7),open=other||mOpen;$('mbox').hidden=!open;$('mtog').hidden=other;
    $('mtog').textContent=open?'ซ่อนยอดทั้งเดือน -':'ดูทั้งเดือน +';$('mtog').setAttribute('aria-expanded',open);
    $('mtitle').textContent='คงเหลือ'+(other?' '+$('mlabel').textContent:'เดือนนี้')}
-  const by={};mt.filter(x=>x.t==sumT).forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
-  const tot=sumT=='ex'?O:I,rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $('bars').innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar">${sprite(k)}<div><i class="sw" style="background:${ccol(sumT,k)}"></i>${catName(sumT,k)} <span style="color:var(--mute);font-size:13px">${Math.round(v/tot*100)}%</span><div class="track"><div class="fill" style="width:${v/tot*100}%;background:${ccol(sumT,k)}"></div></div></div><span class="num">${fmt(v)}</span></div>`).join(''):`<p class="empty">ยังไม่มี${sumT=='ex'?'รายจ่าย':'รายรับ'}เดือนนี้</p>`;
-  // pixel donut
-  {let px='';const segs=[];let acc=0;rows.forEach(([k,v])=>{segs.push([acc,acc+v/tot,ccol(sumT,k)]);acc+=v/tot});
-   for(let y=0;y<40;y++)for(let x=0;x<40;x++){const dx=x+.5-20,dy=y+.5-20,r=Math.hypot(dx,dy);if(r<11||r>19)continue;
-     let f=(Math.atan2(dx,-dy)/(2*Math.PI)+1)%1;const sg=segs.find(g=>f>=g[0]&&f<g[1])||segs[segs.length-1];
-     px+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${sg?sg[2]:'var(--soft)'}"/>`}
-   $('donut').innerHTML=px;
-   if(rows.length){$('dpct').textContent=Math.round(rows[0][1]/tot*100)+'%';$('dlab').textContent=catName(sumT,rows[0][0])+' มากที่สุด'}
-   else{$('dpct').textContent='0%';$('dlab').textContent='ยังไม่มีข้อมูล'}}
-  // 6-month chart
-  {const ks=[];let k=curKey();for(let i=0;i<6;i++){ks.unshift(k);let[y,m]=k.split('-').map(Number);m--;if(m<1){m=12;y--}k=y+'-'+String(m).padStart(2,'0')}
-   const d=ks.map(k=>{let a=0,b=0;tx.forEach(x=>{if(mkey(x.d)==k){if(x.t=='in')a+=x.a;else b+=x.a}});return[k,a,b]});
-   const mx=Math.max(1,...d.flatMap(r=>[r[1],r[2]]));
-   $('mchart').innerHTML=d.map(([k,a,b])=>`<div class="mcol${k==curKey()?' cur':''}" title="รายรับ ${fmt(a)} / รายจ่าย ${fmt(b)}"><i style="height:${a/mx*100}%"></i><i class="o" style="height:${b/mx*100}%"></i></div>`).join('');
-   const SM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-   $('mlab').innerHTML=d.map(([k])=>`<span>${SM[+k.slice(5)-1]}</span>`).join('')}
+  renderSummary();
   renderReceipts();
-  $('sex').className='btn'+(sumT=='ex'?' on ex':'');$('sin').className='btn'+(sumT=='in'?' on':'');
   renderList(mt);renderBudgets(mt);
 }
 // รายการรายวัน: แสดงทีละวัน สรุปยอดตามหมวด แตะหมวดเพื่อดู/แก้รายการข้างใน
@@ -962,7 +949,48 @@ function renderList(mt){
 function resetForm(){editing=null;$('amt').value='';$('memo').value='';setDate(iso(new Date()));$('ftitle').textContent='บันทึกรายการใหม่';$('save').textContent='บันทึก';$('editacts').hidden=true;$('del').textContent='ลบรายการนี้';$('del').dataset.sure='';renderChips()}
 
 $('tex').onclick=()=>{type='ex';renderCats()};$('tinb').onclick=()=>{type='in';renderCats()};
-$('sex').onclick=()=>{sumT='ex';render()};$('sin').onclick=()=>{sumT='in';render()};
+// แท็บสรุป: รายวัน/สัปดาห์/เดือน/ปี
+let sumTab='day',sumDay=null;
+$('sumtabs').onclick=e=>{const b=e.target.closest('[data-sum]');if(!b)return;sumTab=b.dataset.sum;if(b.dataset.sum=='day')sumDay=null;render()};
+$('sumhead').onclick=e=>{const b=e.target.closest('[data-sn]');if(b&&b.dataset.sn){sumDay=b.dataset.sn;render()}};
+const SM_TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function renderSummary(){
+  const box=$('sumtabs');if(!box)return;
+  box.querySelectorAll('[data-sum]').forEach(b=>b.className='btn'+(b.dataset.sum==sumTab?' on':''));
+  const today=iso(new Date());
+  const sumOf=(items,t)=>items.filter(x=>x.t==t).reduce((s,x)=>s+x.a,0);
+  const catRows=(items,t)=>{const m={};items.filter(x=>x.t==t).forEach(x=>m[x.c]=(m[x.c]||0)+x.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const donutSvg=(rows,tot,t)=>{let px='',segs=[],acc=0;rows.forEach(([k,v])=>{segs.push([acc,acc+v/tot,ccol(t,k)]);acc+=v/tot});
+    for(let y=0;y<40;y++)for(let x=0;x<40;x++){const dx=x+.5-20,dy=y+.5-20,r=Math.hypot(dx,dy);if(r<11||r>19)continue;let f=(Math.atan2(dx,-dy)/(2*Math.PI)+1)%1;const sg=segs.find(g=>f>=g[0]&&f<g[1])||segs[segs.length-1];px+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${sg?sg[2]:'var(--soft)'}"/>`}
+    return `<div class="donut"><svg viewBox="0 0 40 40" shape-rendering="crispEdges">${px}</svg><div class="dc"><b>${rows.length?Math.round(rows[0][1]/tot*100)+'%':'0%'}</b><span>${rows.length?catName(t,rows[0][0])+' มากสุด':'ยังไม่มีข้อมูล'}</span></div></div>`};
+  const catBars=(rows,tot,t)=>rows.length?`<div class="bars">`+rows.map(([k,v])=>`<div class="bar">${sprite(k)}<div><i class="sw" style="background:${ccol(t,k)}"></i>${catName(t,k)} <span style="color:var(--mute);font-size:13px">${Math.round(v/tot*100)}%</span><div class="track"><div class="fill" style="width:${v/tot*100}%;background:${ccol(t,k)}"></div></div></div><span class="num">${fmt(v)}</span></div>`).join('')+`</div>`:`<p class="empty">ยังไม่มีรายจ่าย</p>`;
+  const barChart=cols=>{const mx=Math.max(1,...cols.flatMap(c=>[c.i,c.o])),g=`repeat(${cols.length},minmax(0,1fr))`;
+    return `<div class="mchart" style="grid-template-columns:${g}">`+cols.map(c=>`<div class="mcol${c.cur?' cur':''}" title="รับ ${fmt(c.i)} / จ่าย ${fmt(c.o)}"><i style="height:${c.i/mx*100}%"></i><i class="o" style="height:${c.o/mx*100}%"></i></div>`).join('')+`</div><div class="mlab" style="grid-template-columns:${g}">`+cols.map(c=>`<span>${c.l}</span>`).join('')+`</div><div class="legend"><span><i class="sw" style="background:var(--mid)"></i>รับ</span><span><i class="sw" style="background:var(--red)"></i>จ่าย</span></div>`};
+  const totBox=(I,O)=>`<div class="io"><div>รับ<b class="plus">+${fmt(I)}</b></div><div>จ่าย<b class="minus">-${fmt(O)}</b></div></div><div class="sumnet"><span class="${I-O<0?'minus':'plus'}">${I-O<0?'-':'+'}${fmt(Math.abs(I-O))}</span><small>สุทธิ</small></div>`;
+  let head='',I=0,O=0,chart='',brk='';
+  if(sumTab=='day'){
+    const d=sumDay||today,days=[...new Set(tx.map(x=>x.d))].sort(),prev=days.filter(x=>x<d).pop()||'',next=days.filter(x=>x>d).shift()||'';
+    const items=tx.filter(x=>x.d==d);I=sumOf(items,'in');O=sumOf(items,'ex');
+    head=`<div class="rnav"><button class="btn" data-sn="${prev}" ${prev?'':'disabled'}>&lt; วันก่อน</button><span class="pix">${toDMY(d)}</span><button class="btn" data-sn="${next}" ${next?'':'disabled'}>วันถัดไป &gt;</button></div>`;
+    const ex=catRows(items,'ex');chart=O?donutSvg(ex,O,'ex'):'';
+    brk=catBars(ex,O||1,'ex')+(items.length?`<div class="sub">รายการทั้งหมด</div>`+items.slice().sort((a,b)=>a.id-b.id).map(x=>`<div class="it"><div>${x.n?esc(x.n):catName(x.t,x.c)}</div><span class="v ${x.t=='ex'?'minus':'plus'}" style="font-family:'Press Start 2P';font-size:11px;white-space:nowrap">${x.t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`).join(''):'');
+  } else if(sumTab=='week'){
+    const end=new Date(today+'T00:00'),cols=[],WD=['อา','จ','อ','พ','พฤ','ศ','ส'];let w=[];
+    for(let i=6;i>=0;i--){const dd=new Date(end);dd.setDate(end.getDate()-i);const ds=iso(dd),it=tx.filter(x=>x.d==ds);w=w.concat(it);cols.push({l:WD[dd.getDay()],i:sumOf(it,'in'),o:sumOf(it,'ex'),cur:ds==today})}
+    I=sumOf(w,'in');O=sumOf(w,'ex');head=`<div class="sumlabel">7 วันล่าสุด</div>`;chart=barChart(cols);
+    brk=`<div class="sub">รายจ่ายตามหมวด</div>`+catBars(catRows(w,'ex'),O||1,'ex');
+  } else if(sumTab=='month'){
+    const k=curKey(),items=tx.filter(x=>mkey(x.d)==k);I=sumOf(items,'in');O=sumOf(items,'ex');
+    head=`<div class="sumlabel">${$('mlabel').textContent}</div>`;chart=O?donutSvg(catRows(items,'ex'),O,'ex'):'';
+    brk=`<div class="sub">รายจ่ายตามหมวด</div>`+catBars(catRows(items,'ex'),O||1,'ex');
+  } else {
+    const yr=view.getFullYear(),cols=[];let y=[];
+    for(let m=1;m<=12;m++){const k=yr+'-'+String(m).padStart(2,'0'),it=tx.filter(x=>mkey(x.d)==k);y=y.concat(it);cols.push({l:SM_TH[m-1].replace('.',''),i:sumOf(it,'in'),o:sumOf(it,'ex'),cur:k==curKey()})}
+    I=sumOf(y,'in');O=sumOf(y,'ex');head=`<div class="sumlabel">ปี ${yr+543}</div>`;chart=barChart(cols);
+    brk=`<div class="sub">รายจ่ายตามหมวดทั้งปี</div>`+catBars(catRows(y,'ex'),O||1,'ex');
+  }
+  $('sumhead').innerHTML=head;$('sumtot').innerHTML=totBox(I,O);$('sumchart').innerHTML=chart;$('sumbreak').innerHTML=brk;
+}
 $('nchips').onclick=e=>{const b=e.target.closest('[data-note]');if(!b)return;const m=$('memo');m.value=m.value.trim()==b.dataset.note?'':b.dataset.note;renderChips()};
 $('memo').addEventListener('input',renderChips);
 $('cats').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;if(b.dataset.add){catT=type;openMore('catset');return}cat=b.dataset.k;renderCats()};
@@ -1400,7 +1428,7 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',cats:'สรุปตามหมวดหมู่',trend:'กราฟ 6 เดือน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'แพ็กเกจและการตั้งค่า'};
+const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'แพ็กเกจและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
   if(page=='catset'){catDel=null;setTimeout(renderCatSet)}
@@ -1417,8 +1445,8 @@ $('mgrid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openMore(b.d
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('more').hidden)closeMore()});
 document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=true);
 // จัดหน้าแรกเอง: แต่ละส่วนอยู่หน้าแรกหรือในเมนูก็ได้ (จำไว้ในเครื่อง)
-const SECS=[['rcpt','ใบเสร็จรายวัน'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['cats','สรุปตามหมวดหมู่'],['budget','งบรายหมวด'],['trend','กราฟ 6 เดือน'],['start','เงินตั้งต้น'],['settings','แพ็กเกจและการตั้งค่า']];
-const getHome=()=>{try{const v=JSON.parse(localStorage.getItem('pw-home'));if(Array.isArray(v))return v}catch(e){}return ['rcpt']};
+const SECS=[['summary','สรุป'],['rcpt','ใบเสร็จรายวัน'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['budget','งบรายหมวด'],['start','เงินตั้งต้น'],['settings','แพ็กเกจและการตั้งค่า']];
+const getHome=()=>{try{const v=JSON.parse(localStorage.getItem('pw-home'));if(Array.isArray(v))return v}catch(e){}return ['summary','rcpt']};
 function applyLayout(){
   const home=getHome();
   SECS.forEach(([k])=>{const sec=document.querySelector(`[data-page="${k}"]`),item=document.querySelector(`[data-open="${k}"]`);
@@ -1501,7 +1529,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796834498';
+const BUILD='b1796836264';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
