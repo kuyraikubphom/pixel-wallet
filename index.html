@@ -411,8 +411,8 @@ var P=new URLSearchParams(location.search),q=P.get('skin'),lq=P.get('logo');
 if(q)localStorage.setItem('pw-skin',q=='pixel'?'':q);if(lq)localStorage.setItem('pw-logo',lq);
 var raw=localStorage.getItem('pw-skin'),d=document.documentElement,F='https://fonts.googleapis.com/css2?family=';
 var own=!!(P.get('k')||localStorage.getItem('pw-k'))&&!(P.get('api')||localStorage.getItem('pw-api')),ent={};try{ent=JSON.parse(localStorage.getItem('pw-ent')||'{}')}catch(e){}
-var k=raw===null?(own?'':'mu-sand'):raw;
-if(!own&&!ent.all&&k!=='mu-sand'&&(ent.themes||[]).indexOf(k||'pixel')<0)k='mu-sand';
+var k=raw===null?(own?'':'mu-sky'):raw;
+if(!own&&!ent.all&&k!=='mu-sky'&&(ent.themes||[]).indexOf(k||'pixel')<0)k='mu-sky';
 var MU={'mu-sand':['#f6efe6','cat'],'mu-sage':['#f1f3ea','gourd'],'mu-rose':['#f8eeec','beads'],'mu-sky':['#eef2f6','fish'],'mu-ochre':['#f8f2e3','bag']};
 var ic=null,man=null,col=null,font=null;
 if(k=='2026'){ic=['icon-2026-192.png','apple-touch-icon-2026.png'];man='manifest-2026.json';col='#4f46e5';font=F+'Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap'}
@@ -698,7 +698,7 @@ if(!OWNER){['ex','in'].forEach(t=>{const i=BASE[t].findIndex(c=>c[0]=='smoke');i
 const LIC_PUB='BOAl-ds4-RvC6Mp0XsChT6HjNZRmZnusyzsNv12oGjwZNz3toqapo5s1OqIUfPUs47DHdSv5iKKE8d-jUWM7-1U';
 const TRIAL_MAX=30, BUY_URL='https://lin.ee/vvTXXM1', THEMES=[['mu-sand','ดินเผา'],['mu-sage','เขียวเสจ'],['mu-rose','ชมพูฝุ่น'],['mu-sky','ฟ้าหมอก'],['mu-ochre','ขมิ้น'],['2026','2026 กระจกใส'],['pixel','พิกเซล']];
 const PLAN_T={none:'ทดลองใช้',starter:'เริ่มต้น',pro:'Pro',premium:'Premium',owner:'เจ้าของแอป'};
-let ENT={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sand']),all:OWNER,names:[],exp:null};
+let ENT={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sky']),all:OWNER,names:[],exp:null};
 const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 let _lk=null;const licKey=()=>_lk||(_lk=crypto.subtle.importKey('raw',b64u(LIC_PUB),{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
 async function verifyLic(code){try{const[d,g]=String(code).trim().split('.');if(!d||!g)return null;
@@ -706,7 +706,7 @@ async function verifyLic(code){try{const[d,g]=String(code).trim().split('.');if(
   const p=JSON.parse(new TextDecoder().decode(b64u(d)));return p&&p.v==1&&p.p?p:null}catch(e){return null}}
 const licList=()=>{try{return JSON.parse(localStorage.getItem('pw-lic')||'[]')}catch(e){return[]}};
 async function computeEnt(){
-  const today=iso(new Date()),e={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sand']),all:OWNER,names:[],exp:null,expired:false};
+  const today=iso(new Date()),e={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sky']),all:OWNER,names:[],exp:null,expired:false};
   for(const c of licList()){const p=await verifyLic(c);if(!p)continue;
     if(p.n&&!e.names.includes(p.n))e.names.push(p.n);(p.th||[]).forEach(t=>e.themes.add(t));
     const r=p.p=='starter'?1:p.p=='pro'?2:p.p=='premium'?(p.x>=today?3:(e.expired=true,2)):0;
@@ -717,7 +717,7 @@ async function computeEnt(){
   const cache={owner:OWNER,all:e.all,themes:[...e.themes]};
   try{const old=localStorage.getItem('pw-ent'),nw=JSON.stringify(cache);localStorage.setItem('pw-ent',nw);
     const cur=document.documentElement.dataset.skin||'pixel',okT=e.all||e.themes.has(cur),want=localStorage.getItem('pw-skin'),wk=want===''?'pixel':want;
-    if(!okT&&old!==nw){localStorage.setItem('pw-skin','mu-sand');location.reload()}
+    if(!okT&&old!==nw){localStorage.setItem('pw-skin','mu-sky');location.reload()}
     else if(old!==nw&&want!==null&&wk!==cur&&(e.all||e.themes.has(wk)))location.reload()}catch(x){}
   try{document.dispatchEvent(new Event('pw-ent'))}catch(x){}
   return e;
@@ -1448,7 +1448,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796830429';
+const BUILD='b1796830529';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
