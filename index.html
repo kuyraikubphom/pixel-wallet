@@ -153,6 +153,7 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .catrow .n{font-size:13px;color:var(--mute)}
 .catrow.open{background:var(--soft)}
 .catitems{padding:0 0 6px 18px;border-left:4px solid var(--soft);margin-left:14px}
+.arw{color:var(--mute);font-size:12px;margin-left:4px}
 .ltot{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:15px}
 .item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;cursor:pointer;border-bottom:3px dotted var(--soft)}
 .item:hover{background:var(--bg)}
@@ -672,7 +673,7 @@ const MTH=['มกราคม','กุมภาพันธ์','มีนา�
 let tx=[],starts={},loaded=false,busy=false,again=false;
 let view=new Date();view.setDate(1);
 let type='ex',cat='food',editing=null,sumT='ex',openId=null;
-const openR=new Set();let rDay=null;
+const openR=new Set(),openRC=new Set();let rDay=null;
 let timer=null;
 const sample=false;
 
@@ -829,16 +830,18 @@ function renderReceipts(){
   const nav=`<div class="rnav"><button class="btn" data-rn="${days[ci+1]||''}" ${days[ci+1]?'':'disabled'} aria-label="ใบเสร็จวันก่อน">&lt; วันก่อน</button><span class="pix">${toDMY(cur)}</span><button class="btn" data-rn="${ci>0?days[ci-1]:''}" ${ci>0?'':'disabled'} aria-label="ใบเสร็จวันถัดไป">วันถัดไป &gt;</button></div>`;
   $('rcpts').innerHTML=nav+[cur].map(d=>{const xs=tx.filter(x=>x.d==d);
     const I=xs.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),O=xs.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0);
-    const grp=t=>{const m={};xs.filter(x=>x.t==t).forEach(x=>m[x.c]=(m[x.c]||0)+x.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-    const ex=grp('ex'),inc=grp('in'),open=openR.has(d),dt=new Date(d+'T00:00');
+    const grp=t=>{const m={};xs.filter(x=>x.t==t).forEach(x=>{const g=m[x.c]=m[x.c]||{c:x.c,a:0,xs:[]};g.a+=x.a;g.xs.push(x)});return Object.values(m).sort((a,b)=>b.a-a.a)};
+    const ex=grp('ex'),inc=grp('in'),dt=new Date(d+'T00:00');
+    const rcg=(t,g)=>{const key=d+'|'+t+'|'+g.c,co=openRC.has(key);
+      return `<div class="catrow${co?' open':''}" data-rck="${key}" role="button" tabindex="0" aria-expanded="${co}">${sprite(g.c)}<div><div>${catName(t,g.c)}<span class="arw">${co?'▾':'▸'}</span></div><div class="n">${g.xs.length} รายการ</div></div><span class="num ${t=='ex'?'minus':'plus'}">${t=='ex'?'-':'+'}${fmt(g.a)}</span></div>`
+        +(co?`<div class="catitems">`+g.xs.sort((a,b)=>a.id-b.id).map(x=>`<div class="it"><div>${x.n?esc(x.n):catName(t,g.c)}</div><span class="v ${t=='ex'?'minus':'plus'}" style="font-family:'Press Start 2P';font-size:11px;white-space:nowrap">${t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`).join('')+`</div>`:'');};
     return `<article class="rc" data-d="${d}"><h3>ใบเสร็จประจำวัน</h3><div class="rd">${toDMY(d)}</div>
       ${line('','รายรับ','+'+fmt(I),'tot')}
-      ${inc.length?`<div class="sub">รายรับตามหมวด</div>`+inc.map(([c,v])=>line(sprite(c),catName('in',c),fmt(v))).join(''):''}
+      ${inc.map(g=>rcg('in',g)).join('')}
       ${line('','รายจ่าย','-'+fmt(O),'tot')}
-      ${ex.length?`<div class="sub">รายจ่ายตามหมวด</div>`+ex.map(([c,v])=>line(sprite(c),catName('ex',c),fmt(v))).join(''):''}
+      ${ex.map(g=>rcg('ex',g)).join('')}
       <hr>${line('','สุทธิ',`<span class="${I-O<0?'neg':'pos'}">${I-O<0?'-':'+'}${fmt(Math.abs(I-O))}</span>`,'tot')}
-      ${open?`<div class="items"><div class="sub">รายการทั้งหมด</div>`+xs.sort((a,b)=>a.id-b.id).map(x=>`<div class="it"><div>${catName(x.t,x.c)}${x.n?`<small>${esc(x.n)}</small>`:''}</div><span class="v ${x.t=='ex'?'minus':'plus'}" style="font-family:'Press Start 2P';font-size:11px;white-space:nowrap">${x.t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`).join('')+`</div>`:''}
-      <div class="rtog"><button class="btn" data-rt="${d}" aria-expanded="${open}">${open?'ย่อ ▲':'ขยาย ▼'} (${xs.length} รายการ)</button><button class="btn" data-rj="${d}">ดาวน์โหลด JPEG</button></div>
+      <div class="rtog"><button class="btn" data-rj="${d}">ดาวน์โหลด JPEG</button></div>
       <span class="bar" aria-hidden="true">|| ||| | || ||| |</span></article>`}).join('');
 }
 // ตัวอย่างโน้ตจาง ๆ ในช่องโน้ต เปลี่ยนตามหมวดที่เลือก
@@ -950,7 +953,7 @@ $('save').onclick=()=>{
   if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);popSaved(rec,'แก้ไขแล้ว!')}
   else{if(!canAdd())return;tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec)}
   const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);lDay=rec.d;
-  rDay=rec.d;openR.clear();
+  rDay=rec.d;openRC.clear();
   resetForm();render();persist();
   if(rec.t=='ex'&&rec.d==iso(new Date())){const sec=document.querySelector('[data-page="rcpt"]');
     if(sec&&!sec.hidden&&!sec.classList.contains('locked'))setTimeout(()=>sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60);}
@@ -1200,8 +1203,9 @@ $('rcpts').onclick=async e=>{const j=e.target.closest('[data-rj]');
         if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});shared=true}}catch(err){}
       if(!shared)showJpeg(d,url)}catch(err){toast('สร้างรูปไม่สำเร็จ')}
     j.disabled=false;j.textContent='ดาวน์โหลด JPEG';return}
-  const n=e.target.closest('[data-rn]');if(n){if(n.dataset.rn){rDay=n.dataset.rn;openR.clear();renderReceipts()}return}
-  const b=e.target.closest('[data-rt]');if(!b)return;const d=b.dataset.rt;openR.has(d)?openR.delete(d):openR.add(d);renderReceipts()};
+  const n=e.target.closest('[data-rn]');if(n){if(n.dataset.rn){rDay=n.dataset.rn;openRC.clear();renderReceipts()}return}
+  const c=e.target.closest('[data-rck]');if(c){const k=c.dataset.rck;openRC.has(k)?openRC.delete(k):openRC.add(k);renderReceipts()}};
+$('rcpts').onkeydown=e=>{const c=e.target.closest('[data-rck]');if(c&&e.target==c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();c.click()}};
 {const tick=()=>{const n=new Date();let m=new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,2);if(m<=n)m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);setTimeout(()=>{render();tick()},m-n)};tick()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&!busy&&!timer)load()});
 $('dtxt').oninput=e=>{const el=e.target;let v=el.value.replace(/[^0-9]/g,'').slice(0,8);if(e.inputType&&e.inputType.startsWith('delete')){return}
@@ -1376,7 +1380,7 @@ $('layoutlist').onclick=e=>{const b=e.target.closest('[data-lay]');if(!b)return;
 // ยอดทั้งเดือนแบบพับ/ขยาย
 $('mtog').onclick=()=>{mOpen=!mOpen;try{localStorage.setItem('pw-mopen',mOpen?'1':'0')}catch(e){}render()};
 // แตะการ์ดรายจ่ายวันนี้ → ไปใบเสร็จรายวันของวันนี้
-function goReceipt(){rDay=iso(new Date());openR.clear();
+function goReceipt(){rDay=iso(new Date());openRC.clear();
   const td=new Date();view=new Date(td.getFullYear(),td.getMonth(),1);render();
   const sec=document.querySelector('[data-page="rcpt"]');
   if(sec&&!sec.hidden&&!sec.classList.contains('locked'))setTimeout(()=>sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60);
@@ -1444,7 +1448,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796829856';
+const BUILD='b1796830429';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
