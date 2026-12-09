@@ -832,11 +832,12 @@ function renderReceipts(){
     const grp=t=>{const m={};xs.filter(x=>x.t==t).forEach(x=>m[x.c]=(m[x.c]||0)+x.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
     const ex=grp('ex'),inc=grp('in'),open=openR.has(d),dt=new Date(d+'T00:00');
     return `<article class="rc" data-d="${d}"><h3>ใบเสร็จประจำวัน</h3><div class="rd">${toDMY(d)}</div>
-      ${line('','รายรับ','+'+fmt(I),'tot')}${line('','รายจ่าย','-'+fmt(O),'tot')}
-      <hr>${line('','สุทธิ',`<span class="${I-O<0?'neg':'pos'}">${I-O<0?'-':'+'}${fmt(Math.abs(I-O))}</span>`,'tot')}
-      ${ex.length?`<div class="sub">รายจ่ายตามหมวด</div>`+ex.map(([c,v])=>line(sprite(c),catName('ex',c),fmt(v))).join(''):''}
+      ${line('','รายรับ','+'+fmt(I),'tot')}
       ${inc.length?`<div class="sub">รายรับตามหมวด</div>`+inc.map(([c,v])=>line(sprite(c),catName('in',c),fmt(v))).join(''):''}
-      ${open?`<div class="items">`+xs.sort((a,b)=>a.id-b.id).map(x=>`<div class="it"><div>${catName(x.t,x.c)}${x.n?`<small>${esc(x.n)}</small>`:''}</div><span class="v ${x.t=='ex'?'minus':'plus'}" style="font-family:'Press Start 2P';font-size:11px;white-space:nowrap">${x.t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`).join('')+`</div>`:''}
+      ${line('','รายจ่าย','-'+fmt(O),'tot')}
+      ${ex.length?`<div class="sub">รายจ่ายตามหมวด</div>`+ex.map(([c,v])=>line(sprite(c),catName('ex',c),fmt(v))).join(''):''}
+      <hr>${line('','สุทธิ',`<span class="${I-O<0?'neg':'pos'}">${I-O<0?'-':'+'}${fmt(Math.abs(I-O))}</span>`,'tot')}
+      ${open?`<div class="items"><div class="sub">รายการทั้งหมด</div>`+xs.sort((a,b)=>a.id-b.id).map(x=>`<div class="it"><div>${catName(x.t,x.c)}${x.n?`<small>${esc(x.n)}</small>`:''}</div><span class="v ${x.t=='ex'?'minus':'plus'}" style="font-family:'Press Start 2P';font-size:11px;white-space:nowrap">${x.t=='ex'?'-':'+'}${fmt(x.a)}</span></div>`).join('')+`</div>`:''}
       <div class="rtog"><button class="btn" data-rt="${d}" aria-expanded="${open}">${open?'ย่อ ▲':'ขยาย ▼'} (${xs.length} รายการ)</button><button class="btn" data-rj="${d}">ดาวน์โหลด JPEG</button></div>
       <span class="bar" aria-hidden="true">|| ||| | || ||| |</span></article>`}).join('');
 }
@@ -1443,7 +1444,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796829527';
+const BUILD='b1796829856';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
