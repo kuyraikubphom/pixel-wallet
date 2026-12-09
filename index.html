@@ -56,6 +56,10 @@ box-shadow:0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),-3px 0 0 0 var(--ink),3px 
 .meter{height:14px;background:color-mix(in srgb,var(--card) 20%,transparent);margin:0 0 14px}
 .meter div{height:100%;background:var(--card)}
 .meter.low div{background:#e2826f}
+#daybudgetbox .dbset{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:4px}
+.dbleft{text-align:center;margin-top:6px}
+.dbleft small{color:var(--mute)}
+.dbleft .big{margin:2px 0 0}
 .io b{display:block;font-family:"Press Start 2P";font-size:13px;margin-top:4px;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
 .tabs .on{background:var(--ink);color:var(--card)}
@@ -413,7 +417,7 @@ var raw=localStorage.getItem('pw-skin'),d=document.documentElement,F='https://fo
 var own=!!(P.get('k')||localStorage.getItem('pw-k'))&&!(P.get('api')||localStorage.getItem('pw-api')),ent={};try{ent=JSON.parse(localStorage.getItem('pw-ent')||'{}')}catch(e){}
 var k=raw===null?(own?'':'mu-sky'):raw;
 if(!own&&!ent.all&&k!=='mu-sky'&&(ent.themes||[]).indexOf(k||'pixel')<0)k='mu-sky';
-var MU={'mu-sand':['#f6efe6','cat'],'mu-sage':['#f1f3ea','gourd'],'mu-rose':['#f8eeec','beads'],'mu-sky':['#eef2f6','fish'],'mu-ochre':['#f8f2e3','bag']};
+var MU={'mu-sand':['#f6efe6','cat'],'mu-sage':['#f1f3ea','gourd'],'mu-rose':['#f8eeec','beads'],'mu-sky':['#eef2f6','cat'],'mu-ochre':['#f8f2e3','bag']};
 var ic=null,man=null,col=null,font=null;
 if(k=='2026'){ic=['icon-2026-192.png','apple-touch-icon-2026.png'];man='manifest-2026.json';col='#4f46e5';font=F+'Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap'}
 else if(MU[k]){var o=localStorage.getItem('pw-logo')||MU[k][1],p=k.slice(3);if(!/^(cat|bag|gourd|fish|beads)$/.test(o))o=MU[k][1];
@@ -438,19 +442,6 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
     <button class="btn pix" id="next" aria-label="เดือนถัดไป">&gt;</button>
   </div>
 </header>
-<section class="px luck" id="luck">
-  <details class="fold" id="luckd" data-fold="luck" data-def="1" open>
-    <summary><h2><img id="lmas" class="lmas" alt="" width="48" height="48">ดวงวันนี้ · <span id="lday"></span></h2></summary>
-    <div id="lcolors"></div>
-    <div class="lnum">
-      <div><small>เลขกำลังวัน</small><b id="lpow"></b></div>
-      <div><small>เลขนำโชควันนี้</small><b id="llucky"></b></div>
-    </div>
-    <p class="note">สีเสื้อมงคลอ้างอิงตารางปี 2569 ตามคัมภีร์มหาทักษา (จาก OFM) · เลขนำโชคสุ่มใหม่ทุกวันเพื่อความสนุก ไม่ใช่คำทำนาย</p>
-    <div style="margin-top:12px"><button class="btn go" id="lshare">แชร์การ์ดดวงวันนี้ลงสตอรี่</button></div>
-  </details>
-</section>
-
 <section class="px bal">
   <small id="daytitle">วันนี้</small>
   <div class="big pix" id="dnet">฿0</div>
@@ -468,6 +459,24 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
       <div>รายรับเดือนนี้<b id="tin">0</b></div>
       <div>รายจ่ายเดือนนี้<b id="tout">0</b></div>
     </div>
+  </div>
+</section>
+
+<section class="px" id="daybudgetbox">
+  <h2>งบสำหรับวันนี้</h2>
+  <div class="dbset" id="dbset">
+    <input class="in" id="dbud" inputmode="decimal" placeholder="ตั้งงบวันนี้ เช่น 300" autocomplete="off">
+    <button class="btn go" id="dbudsave">ตั้งงบ</button>
+  </div>
+  <div id="dbudview" hidden>
+    <div class="io">
+      <div>งบวันนี้<b id="dbudtot">฿0</b></div>
+      <div>ใช้ไปแล้ว<b id="dbudused">฿0</b></div>
+    </div>
+    <div class="meter" id="dbudmeter"><div id="dbudfill" style="width:0"></div></div>
+    <div class="dbleft"><small>เหลือใช้วันนี้</small><div class="big pix" id="dbudleft">฿0</div></div>
+    <p class="note" id="dbudmsg" style="margin:4px 0 0"></p>
+    <div style="margin-top:10px"><button class="btn" id="dbudedit">แก้งบ</button></div>
   </div>
 </section>
 
@@ -506,6 +515,19 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <h2>ใบเสร็จรายวัน</h2>
   <p class="note" style="margin-top:-6px">ใบเสร็จของวันนี้อัปเดตตามรายการที่บันทึกทันที</p>
   <div class="rcpts" id="rcpts"></div>
+</section>
+
+<section class="px luck" id="luck">
+  <details class="fold" id="luckd" data-fold="luck" data-def="0">
+    <summary><h2><img id="lmas" class="lmas" alt="" width="48" height="48">ดวงวันนี้ · <span id="lday"></span></h2></summary>
+    <div id="lcolors"></div>
+    <div class="lnum">
+      <div><small>เลขกำลังวัน</small><b id="lpow"></b></div>
+      <div><small>เลขนำโชควันนี้</small><b id="llucky"></b></div>
+    </div>
+    <p class="note">สีเสื้อมงคลอ้างอิงตารางปี 2569 ตามคัมภีร์มหาทักษา (จาก OFM) · เลขนำโชคสุ่มใหม่ทุกวันเพื่อความสนุก ไม่ใช่คำทำนาย</p>
+    <div style="margin-top:12px"><button class="btn go" id="lshare">แชร์การ์ดดวงวันนี้ลงสตอรี่</button></div>
+  </details>
 </section>
 </div>
 <div class="more" id="more" hidden role="dialog" aria-modal="true" aria-labelledby="moretitle">
@@ -895,6 +917,7 @@ function render(){
   {const td=iso(new Date()),dx=tx.filter(x=>x.d==td),dI=dx.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),dO=dx.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0),net=dI-dO;
    $('daytitle').textContent='วันนี้ '+toDMY(td);$('dnet').textContent=(net<0?'-':net>0?'+':'')+fmt(Math.abs(net));
    $('dtin').textContent=fmt(dI);$('dtout').textContent=fmt(dO);
+   renderDayBudget(dO);
    const other=curKey()!=td.slice(0,7),open=other||mOpen;$('mbox').hidden=!open;$('mtog').hidden=other;
    $('mtog').textContent=open?'ซ่อนยอดทั้งเดือน -':'ดูทั้งเดือน +';$('mtog').setAttribute('aria-expanded',open);
    $('mtitle').textContent='คงเหลือ'+(other?' '+$('mlabel').textContent:'เดือนนี้')}
@@ -1263,7 +1286,37 @@ $('budgets').onclick=e=>{
   if(dl){delete budgets[dl.dataset.bdel];bEdit=null;saveBudgets();render();toast('ลบงบแล้ว')}};
 $('budgets').onkeydown=e=>{if(e.key=='Enter'&&e.target.id=='bin'){const b=$('budgets').querySelector('[data-bsave]');b&&b.click()}};
 // เตือนเมื่อรายจ่ายใหม่ทำให้ใช้งบหมวดนั้นข้าม 50% / 80% / 100%
+// งบสำหรับวันนี้: ตั้งงบรายวัน + เตือนเมื่อใกล้หมด
+const dayBudget=()=>{try{const v=parseFloat(localStorage.getItem('pw-daybudget'));return v>0?v:0}catch(e){return 0}};
+function renderDayBudget(usedToday){
+  const b=dayBudget();
+  if(!b){$('dbset').hidden=false;$('dbudview').hidden=true;return}
+  $('dbset').hidden=true;$('dbudview').hidden=false;
+  const used=usedToday||0,left=b-used,pct=b>0?Math.min(100,used/b*100):0,warn=pct>=80;
+  $('dbudtot').textContent=fmt(b);$('dbudused').textContent=fmt(used);
+  $('dbudleft').textContent=(left<0?'-':'')+fmt(Math.abs(left));
+  $('dbudleft').style.color=left<0?'var(--red)':warn?'var(--acc)':'var(--inc)';
+  $('dbudfill').style.width=pct+'%';$('dbudmeter').classList.toggle('low',warn);
+  const msg=$('dbudmsg');
+  if(left<0)msg.textContent='⚠️ เกินงบวันนี้ '+fmt(-left);
+  else if(warn)msg.textContent='⚠️ ใกล้หมดงบ! ใช้ได้อีก '+fmt(left);
+  else msg.textContent='ใช้ได้อีก '+fmt(left)+' จากงบ '+fmt(b);
+}
+$('dbudsave').onclick=()=>{const v=parseFloat(String($('dbud').value).replace(/,/g,''));
+  if(!(v>0)){toast('ใส่จำนวนงบก่อนนะ');$('dbud').focus();return}
+  try{localStorage.setItem('pw-daybudget',v)}catch(e){}
+  toast('ตั้งงบวันนี้ '+fmt(v)+' แล้ว');$('dbud').value='';render()};
+$('dbud').addEventListener('keydown',e=>{if(e.key=='Enter')$('dbudsave').click()});
+$('dbudedit').onclick=()=>{$('dbset').hidden=false;$('dbudview').hidden=true;$('dbud').value=dayBudget()||'';$('dbud').focus()};
+function dayBudgetAlert(rec){
+  if(rec.t!='ex')return;const b=dayBudget();if(!b)return;
+  if(rec.d!=iso(new Date()))return;
+  const used=tx.filter(x=>x.t=='ex'&&x.d==rec.d).reduce((s,x)=>s+x.a,0),left=b-used,before=used-rec.a;
+  if(used>=b&&before<b)toast('⚠️ เกินงบวันนี้แล้ว '+fmt(used-b)+' (งบ '+fmt(b)+')',4000);
+  else if(used/b>=.8&&before/b<.8)toast('⚠️ ใกล้หมดงบวันนี้ ใช้ได้อีก '+fmt(left),4000);
+}
 function budgetAlert(rec){
+  dayBudgetAlert(rec);
   if(rec.t!='ex')return;const b=budgets[rec.c];if(!b)return;
   const m=rec.d.slice(0,7),after=spentIn(m,rec.c),before=after-rec.a,pa=after/b*100,pb=before/b*100;
   const th=[100,80,50].find(t=>pa>=t&&pb<t);if(!th)return;
@@ -1448,7 +1501,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796830529';
+const BUILD='b1796834498';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
