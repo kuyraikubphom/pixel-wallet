@@ -455,7 +455,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <div class="big pix" id="dnet">฿0</div>
   <div class="io">
     <div>รายรับวันนี้<b id="dtin">0</b></div>
-    <div>รายจ่ายวันนี้<b id="dtout">0</b></div>
+    <div id="toreceipt" role="button" tabindex="0" title="แตะดูใบเสร็จรายวัน" style="cursor:pointer">รายจ่ายวันนี้<b id="dtout">0</b></div>
   </div>
   <div class="daily" id="daily" hidden></div>
   <button class="btn mtog" id="mtog" aria-expanded="false" aria-controls="mbox">ดูทั้งเดือน +</button>
@@ -1374,6 +1374,13 @@ $('layoutlist').onclick=e=>{const b=e.target.closest('[data-lay]');if(!b)return;
   applyLayout();toast(h.includes(k)?'ย้ายไปหน้าแรกแล้ว':'ย้ายเข้าเมนูแล้ว')};
 // ยอดทั้งเดือนแบบพับ/ขยาย
 $('mtog').onclick=()=>{mOpen=!mOpen;try{localStorage.setItem('pw-mopen',mOpen?'1':'0')}catch(e){}render()};
+// แตะการ์ดรายจ่ายวันนี้ → ไปใบเสร็จรายวันของวันนี้
+function goReceipt(){rDay=iso(new Date());openR.clear();
+  const td=new Date();view=new Date(td.getFullYear(),td.getMonth(),1);render();
+  const sec=document.querySelector('[data-page="rcpt"]');
+  if(sec&&!sec.hidden&&!sec.classList.contains('locked'))setTimeout(()=>sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60);
+  else if(typeof openMore=='function')openMore('rcpt');}
+{const tr=$('toreceipt');if(tr){tr.onclick=goReceipt;tr.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();goReceipt()}}}}
 // จัดการหมวดหมู่ที่เพิ่มเอง
 let catT='ex',catIcon='gift',catDel=null;
 function saveCats(){try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}
@@ -1436,7 +1443,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796829099';
+const BUILD='b1796829527';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
