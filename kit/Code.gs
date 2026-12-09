@@ -2,10 +2,11 @@
  * สายมู01 · ชุดชีตสำหรับลูกค้า Pro (Code.gs)
  * ชีตนี้เป็นของคุณคนเดียว ข้อมูลไม่ผ่านใคร แอปอ่าน/เขียนผ่านเว็บแอปของสคริปต์นี้
  * วิธีตั้งค่า: เมนู "สายมู01" ด้านบนชีต > 1) ตั้งค่าครั้งแรก > 2) ลิงก์เชื่อมแอป
+ * @OnlyCurrentDoc  ขอสิทธิ์เฉพาะชีตนี้ชีตเดียว ไม่แตะไฟล์อื่นใน Drive
  */
 
 const PROPS_ = () => PropertiesService.getScriptProperties();
-const SS_ = () => SpreadsheetApp.getActive() || SpreadsheetApp.openById(PROPS_().getProperty('sheetId'));
+const SS_ = () => SpreadsheetApp.getActive();
 // รหัสลับใช้ได้เฉพาะในชีตที่กดตั้งค่าเอง (สำเนาที่ยังไม่ตั้งค่าจะไม่มีรหัส)
 const API_KEY_ = () => { const p = PROPS_(), ss = SpreadsheetApp.getActive(); return ss && p.getProperty('sheetId') === ss.getId() ? (p.getProperty('apiKey') || '') : ''; };
 const TAB_TX = 'รายการ';
@@ -790,8 +791,8 @@ function setupCustomer() {
     sys.getRange(1, 8, 1, 3).setValues([['รหัสเดือน', 'เงินตั้งต้น (จากแอป)', 'ที่มา']]);
     sys.hideSheet();
   }
-  setupReport();
   setupDailyReceipt();
+  setupReport();
   SpreadsheetApp.getUi().alert('ตั้งค่าเสร็จแล้ว ✓',
     'ขั้นต่อไป: เมนู ส่วนขยาย > Apps Script > ปุ่ม "การทำให้ใช้งานได้" > "การทำให้ใช้งานได้รายการใหม่" > ประเภท "เว็บแอป"\n' +
     'ตั้ง "ดำเนินการในฐานะ: ฉัน" และ "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน" แล้วกด "การทำให้ใช้งานได้"\n\n' +
