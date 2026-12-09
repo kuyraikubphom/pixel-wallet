@@ -1,4 +1,6 @@
 // สายมู01: ตัวช่วยแจ้งเตือน (service worker)
+try { importScripts('./mascot/goodnight.js'); } catch (e) {}
+const GN = (typeof GOODNIGHT !== 'undefined') ? GOODNIGHT : ['ปิดบัญชีของวันนี้แล้ว พักได้เลย ราตรีสวัสดิ์ 🌙'];
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
@@ -14,6 +16,7 @@ function bkk() { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Asi
 function luckyDigits(t) { // สูตรเดียวกับในแอป จะได้เลขตรงกัน
   let x = (t.y * 10000 + t.m * 100 + t.d) * 2654435761 % 4294967296; const r = () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; };
   return [0, 0, 0].map(() => Math.floor(r() * 10)).join(' '); }
+function goodnight() { const t = bkk(); const doy = Math.floor((Date.UTC(t.y, t.m - 1, t.d) - Date.UTC(t.y, 0, 0)) / 86400000); return GN[((doy % GN.length) + GN.length) % GN.length]; }
 
 self.addEventListener('push', e => {
   const t = bkk();
@@ -27,7 +30,7 @@ self.addEventListener('push', e => {
   }
   const d = receiptDay(), [y, m, dd] = d.split('-');
   e.waitUntil(self.registration.showNotification('สายมู01', {
-    body: '🧾 ใบเสร็จรายวันของวันที่ ' + dd + '/' + m + '/' + y + ' พร้อมแล้ว แตะเพื่อดูและบันทึกลงอัลบั้ม',
+    body: '🧾 ใบเสร็จวันที่ ' + dd + '/' + m + '/' + y + ' พร้อมแล้ว แตะเพื่อดู\n🌙 ' + goodnight(),
     icon: 'icon-192.png', badge: 'icon-192.png', tag: 'pw-rcpt-' + d, data: { receipt: d }
   }));
 });
