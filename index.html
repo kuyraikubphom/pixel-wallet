@@ -503,7 +503,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
 
 <section class="px" data-page="rcpt">
   <h2>ใบเสร็จรายวัน</h2>
-  <p class="note" style="margin-top:-6px">ใบเสร็จของแต่ละวันจะออกตอน 23:59 ของวันนั้น</p>
+  <p class="note" style="margin-top:-6px">ใบเสร็จของวันนี้อัปเดตตามรายการที่บันทึกทันที</p>
   <div class="rcpts" id="rcpts"></div>
 </section>
 </div>
@@ -820,8 +820,9 @@ function persist(){if(!loaded){toast('รอโหลดข้อมูลก่
 
 function renderReceipts(){
   const today=iso(new Date()),k=curKey();
-  const nw=new Date(),late=nw.getHours()==23&&nw.getMinutes()>=59;
-  const days=[...new Set(tx.filter(x=>mkey(x.d)==k&&(x.d<today||(late&&x.d==today))).map(x=>x.d))].sort().reverse();
+  const ds=tx.filter(x=>mkey(x.d)==k).map(x=>x.d);
+  if(mkey(today)==k)ds.push(today);
+  const days=[...new Set(ds)].sort().reverse();
   if(!days.length){$('rcpts').innerHTML='<p class="empty">ยังไม่มีใบเสร็จในเดือนนี้</p>';return}
   const cur=rDay&&days.includes(rDay)?rDay:days[0],ci=days.indexOf(cur);
   const line=(icon,label,val,cls='')=>`<div class="rl ${cls}">${icon||''}<span>${label}</span><span class="lead"></span><span class="v">${val}</span></div>`;
@@ -948,7 +949,10 @@ $('save').onclick=()=>{
   if(editing){Object.assign(tx.find(x=>x.id==editing)||{},rec);popSaved(rec,'แก้ไขแล้ว!')}
   else{if(!canAdd())return;tx.push({id:Date.now(),...rec});popSaved(rec,'บันทึกแล้ว!');budgetAlert(rec)}
   const d=new Date(rec.d+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);lDay=rec.d;
+  rDay=rec.d;openR.clear();
   resetForm();render();persist();
+  if(rec.t=='ex'&&rec.d==iso(new Date())){const sec=document.querySelector('[data-page="rcpt"]');
+    if(sec&&!sec.hidden&&!sec.classList.contains('locked'))setTimeout(()=>sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60);}
 };
 const openEdit=id=>{const x=tx.find(x=>x.id==id);if(!x)return;editing=id;type=x.t;cat=x.c;renderCats();
   $('amt').value=x.a;$('memo').value=x.n||'';setDate(x.d);$('ftitle').textContent='แก้ไขรายการ';$('save').textContent='บันทึกการแก้ไข';$('editacts').hidden=false;
@@ -1432,7 +1436,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796791168';
+const BUILD='b1796829099';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
