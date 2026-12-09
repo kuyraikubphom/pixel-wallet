@@ -1529,7 +1529,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796836264';
+const BUILD='b1796838131';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
