@@ -636,13 +636,14 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <div class="acts">
     <a class="btn" id="opensheet" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">เปิดใน Google Sheets</a>
     <button class="btn" id="reload">โหลดข้อมูลใหม่</button>
+    <button class="btn go" id="ownerlink" hidden>คัดลอกลิงก์เจ้าของ (สำรองกันลืม)</button>
     <button class="btn" id="notif">เปิดแจ้งเตือนบนโทรศัพท์</button>
     <button class="btn" id="ptest">ทดสอบแจ้งเตือนใบเสร็จ</button>
     <button class="btn" id="slipsw" aria-pressed="false">บันทึกจากสลิปอัตโนมัติ: ปิด</button>
     <span id="andbox" hidden><button class="btn" id="andauto" aria-pressed="false">บันทึกจากแจ้งเตือนธนาคาร: ปิด</button> <button class="btn" id="andacc">อนุญาตให้อ่านแจ้งเตือน</button></span>
   </div>
   <p class="note">ถ้าแก้ข้อมูลในชีตโดยตรง ให้กด "โหลดข้อมูลใหม่" ก่อนบันทึกในแอป</p>
-  <div id="keybox" hidden style="margin-top:12px"><p class="note" id="setupnote" hidden style="margin:0 0 8px">ทำสำเนาชีตของคุณเองตาม <a href="setup.html" target="_blank" rel="noopener">วิธีต่อ Google Sheets (5 นาที)</a> แล้วเปิดลิงก์เชื่อมแอปที่ได้ในมือถือนี้ หรือวางลิงก์ด้านล่าง</p><label for="keyin">ลิงก์เชื่อมแอป หรือรหัสแอป</label><input class="in" id="keyin" autocomplete="off" placeholder="วางลิงก์เชื่อมแอปที่นี่"><div class="acts"><button class="btn" id="keyok">เชื่อมชีต</button></div></div>
+  <div id="keybox" hidden style="margin-top:12px"><p class="note" id="setupnote" hidden style="margin:0 0 8px">ทำสำเนาชีตของคุณเองตาม <a href="setup.html" target="_blank" rel="noopener">วิธีต่อ Google Sheets (5 นาที)</a> แล้วเปิดลิงก์เชื่อมแอปที่ได้ในมือถือนี้ หรือวางลิงก์ด้านล่าง</p><label for="keyin">ลิงก์เชื่อมแอป / รหัสเจ้าของ (ถ้าข้อมูลหาย วางที่นี่เพื่อกู้คืน)</label><input class="in" id="keyin" autocomplete="off" placeholder="วางลิงก์หรือรหัสที่นี่"><div class="acts"><button class="btn" id="keyok">เชื่อม / กู้คืน</button></div></div>
 </section>
 </div>
 <div id="toast" role="status"></div>
@@ -790,7 +791,8 @@ function applyLocks(){
   const sm=SHEETMODE();
   ['opensheet','reload','slipsw'].forEach(id=>{const el=$(id);if(el)el.hidden=!sm});
   ['notif','ptest'].forEach(id=>{const el=$(id);if(el)el.hidden=!OWNER}); // แจ้งเตือนผ่านเซิร์ฟเวอร์เจ้าของเท่านั้น
-  if(!sm){status(can.pro()?'ยังไม่ได้เชื่อม Google Sheets':'เก็บข้อมูลในเครื่องนี้ · เชื่อม Google Sheets ได้ในแพ็กเกจ Pro');$('keybox').hidden=!can.pro();$('setupnote').hidden=!can.pro()}
+  {const ol=$('ownerlink');if(ol)ol.hidden=!OWNER}
+  if(!sm){status(can.pro()?'ยังไม่ได้เชื่อม Google Sheets':'เก็บข้อมูลในเครื่องนี้ · เชื่อม Google Sheets ได้ในแพ็กเกจ Pro');$('keybox').hidden=false;$('setupnote').hidden=!can.pro()}
   $('bknote').textContent=sm?'ข้อมูลทั้งหมดอยู่ใน Google Sheets อยู่แล้ว ปุ่มนี้ดาวน์โหลดสำเนาเก็บไว้อีกชุด':'ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าล้างแอปหรือเปลี่ยนเครื่องข้อมูลจะหาย ควรดาวน์โหลดไฟล์สำรองเก็บไว้เป็นประจำ แล้วนำเข้าคืนได้';
 }
 function renderPlan(){
@@ -1411,6 +1413,10 @@ notifLabel();
 $('keyok').onclick=()=>{let v=$('keyin').value.trim();const m=v.match(/[?&]k=([^&#]+)/),ap=v.match(/[?&]api=([^&#]+)/);if(m)v=decodeURIComponent(m[1]);if(!v)return;
   if(ap){const a=decodeURIComponent(ap[1]);if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a)){try{localStorage.setItem('pw-api',a)}catch(e){}API=a}}
   K=v;try{localStorage.setItem('pw-k',K)}catch(e){}$('keybox').hidden=true;location.reload()};
+$('ownerlink').onclick=async()=>{if(!K){toast('ยังไม่มีรหัสเจ้าของ');return}
+  const url=location.origin+location.pathname+'?k='+encodeURIComponent(K);
+  try{await navigator.clipboard.writeText(url);toast('คัดลอกลิงก์เจ้าของแล้ว เก็บไว้ใน Notes กันลืม',4000)}
+  catch(e){try{if(navigator.share){await navigator.share({text:'ลิงก์เจ้าของสายมู01 (เก็บเป็นความลับ อย่าแชร์): '+url});return}}catch(x){}prompt('คัดลอกลิงก์เจ้าของ (เก็บเป็นความลับ):',url)}};
 $('licok').onclick=async()=>{const v=$('licin').value.trim();if(!v)return;if(await addLic(v)){$('licin').value='';load()}};
 // เจ้าของแอป: ออกรหัสปลดล็อกให้ลูกค้า (เซ็นที่เซิร์ฟเวอร์ กุญแจลับไม่อยู่ในเครื่อง)
 $('adth').innerHTML=THEMES.map(([k,n])=>`<label class="chk"><input type="checkbox" value="${k}"> ${n}</label>`).join('');
@@ -1529,7 +1535,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796838131';
+const BUILD='b1796838706';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
