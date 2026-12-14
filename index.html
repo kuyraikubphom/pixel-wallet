@@ -60,6 +60,19 @@ box-shadow:0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),-3px 0 0 0 var(--ink),3px 
 .dbleft{text-align:center;margin-top:6px}
 .dbleft small{color:var(--mute)}
 .dbleft .big{margin:2px 0 0}
+.alnow{text-align:center;font-size:clamp(40px,13vw,64px);margin:4px 0 14px}
+.alitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:8px}
+.alitem .at{font-family:"Press Start 2P";font-size:22px}
+.alitem.off{opacity:.45}
+.alitem .x{cursor:pointer;color:var(--mute);font-size:22px;padding:0 6px}
+.albed-on{background:var(--red)!important;color:#fff!important}
+#alring{position:fixed;inset:0;z-index:9999;background:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center}
+.alring-in{padding:24px}
+.alring-time{color:var(--paper);font-size:clamp(56px,20vw,110px);margin-bottom:10px;animation:albli 1s steps(2) infinite}
+@keyframes albli{50%{opacity:.35}}
+.alring-msg{color:var(--paper);font-size:22px;margin-bottom:28px}
+#alring .btn{display:block;width:220px;margin:12px auto;font-size:18px;padding:16px}
+#alring .btn.go{background:var(--red);color:#fff;border-color:var(--red)}
 .sumtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
 .sumtabs .btn{padding:12px 2px;font-size:15px}
 .sumtabs .btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -525,6 +538,18 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <div class="rcpts" id="rcpts"></div>
 </section>
 
+<section class="px" data-page="alarm">
+  <h2>นาฬิกาปลุก</h2>
+  <div class="alnow pix" id="alnow">--:--</div>
+  <div class="dbset">
+    <input class="in" id="altime" type="time" value="07:00">
+    <button class="btn go" id="aladd">เพิ่มเวลา</button>
+  </div>
+  <div id="allist"></div>
+  <button class="btn go" id="albed" style="margin-top:12px">▶ เริ่มโหมดข้างเตียง</button>
+  <p class="note" id="albedmsg" style="margin-top:8px">วางมือถือเปิดแอปค้างไว้ หน้าจอจะไม่ดับจนถึงเวลาปลุก พอถึงเวลาจะดังวนซ้ำและสั่น · บน iOS ถ้าปิดแอปหรือสลับไปแอปอื่นจะปลุกไม่ได้ (ข้อจำกัดของ iOS)</p>
+</section>
+
 <section class="px luck" id="luck">
   <details class="fold" id="luckd" data-fold="luck" data-def="0">
     <summary><h2><img id="lmas" class="lmas" alt="" width="48" height="48">ดวงวันนี้ · <span id="lday"></span></h2></summary>
@@ -543,6 +568,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
 <div class="mgrid" id="mgrid">
   <button class="btn mitem" data-open="layout"><b>จัดหน้าแรก</b><span>เลือกเองว่าส่วนไหนอยู่หน้าแรก ส่วนไหนอยู่ในเมนู</span></button>
   <button class="btn mitem" data-open="rcpt"><b>ใบเสร็จรายวัน</b><span>ใบเสร็จของแต่ละวัน ดาวน์โหลดรูป</span></button>
+  <button class="btn mitem" data-open="alarm"><b>นาฬิกาปลุก</b><span>โหมดข้างเตียง ปลุกชัวร์เมื่อเปิดแอปค้าง</span></button>
   <button class="btn mitem" data-open="catset"><b>หมวดหมู่</b><span>เพิ่มหมวดของคุณเอง พร้อมเลือกไอคอน</span></button>
   <button class="btn mitem" data-open="summary"><b>สรุป</b><span>รายวัน สัปดาห์ เดือน ปี พร้อมกราฟ</span></button>
   <button class="btn mitem" data-open="list"><b>รายการรายวัน</b><span>ดู แก้ไข หรือลบรายการ</span></button>
@@ -648,6 +674,14 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
 </div>
 <div id="toast" role="status"></div>
 <div class="pop" id="pop" role="status" aria-live="polite"></div>
+<div id="alring" hidden>
+  <div class="alring-in">
+    <div class="alring-time pix" id="alringtime">07:00</div>
+    <div class="alring-msg">ได้เวลาตื่นแล้ว ☀️</div>
+    <button class="btn go" id="alstop">หยุด</button>
+    <button class="btn" id="alsnooze">เลื่อน 5 นาที</button>
+  </div>
+</div>
 
 <script>
 {
@@ -764,7 +798,7 @@ async function addLic(code){
 // หน้าต่างชวนอัปเกรด
 function upsell(need,what){
   document.querySelectorAll('.imgov').forEach(o=>o.remove());
-  const t=need=='theme'?('ธีม'+(what?' '+what:'')+' ราคา ฿59'):need=='starter'?'ทดลองใช้ครบ '+TRIAL_MAX+' รายการแล้ว':(what||'ฟีเจอร์นี้')+' ใช้ได้ในแพ็กเกจ Pro';
+  const t=need=='theme'?('ธีม'+(what?' '+what:'')+' ราคา ฿59'):need=='starter'?'ทดลองใช้ครบ '+TRIAL_MAX+' รายการแล้ว':need=='premium'?(what||'ฟีเจอร์นี้')+' ใช้ได้ในแพ็กเกจ Premium':(what||'ฟีเจอร์นี้')+' ใช้ได้ในแพ็กเกจ Pro';
   const ov=document.createElement('div');ov.className='imgov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',t);
   ov.innerHTML=`<div class="box"><h2 style="margin:0">${esc(t)}</h2>
     <div class="plans"><div><b>เริ่มต้น ฿59</b><small>ตลอดชีพ · จดรายรับรายจ่าย ไม่จำกัด</small></div>
@@ -788,6 +822,10 @@ function applyLocks(){
       lc.querySelector('button').onclick=()=>upsell('pro',nm);sec.querySelector('h2').after(lc)}
     if(pro&&lc)lc.remove();
     const mi=document.querySelector(`[data-open="${pg}"] b`);if(mi)mi.dataset.pro=pro?'':'Pro'});
+  const prem=OWNER||ENT.all;
+  {const sec=document.querySelector('[data-page="alarm"]');if(sec){sec.classList.toggle('locked',!prem);let lc=sec.querySelector('.lockcard');
+    if(!prem&&!lc){lc=document.createElement('div');lc.className='lockcard';lc.innerHTML='<span>🔒 นาฬิกาปลุก ใช้ได้ในแพ็กเกจ Premium</span><button class="btn" type="button">ดูแพ็กเกจ</button>';lc.querySelector('button').onclick=()=>upsell('premium','นาฬิกาปลุก');sec.querySelector('h2').after(lc)}
+    if(prem&&lc)lc.remove();const mi=document.querySelector('[data-open="alarm"] b');if(mi)mi.dataset.pro=prem?'':'Premium';}}
   const sm=SHEETMODE();
   ['opensheet','reload','slipsw'].forEach(id=>{const el=$(id);if(el)el.hidden=!sm});
   ['notif','ptest'].forEach(id=>{const el=$(id);if(el)el.hidden=!OWNER}); // แจ้งเตือนผ่านเซิร์ฟเวอร์เจ้าของเท่านั้น
@@ -1434,7 +1472,7 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',list:'รายการรายวัน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'แพ็กเกจและการตั้งค่า'};
+const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',alarm:'นาฬิกาปลุก',list:'รายการรายวัน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'แพ็กเกจและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
   if(page=='catset'){catDel=null;setTimeout(renderCatSet)}
@@ -1451,7 +1489,7 @@ $('mgrid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openMore(b.d
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('more').hidden)closeMore()});
 document.querySelectorAll('#more [data-page]').forEach(x=>x.hidden=true);
 // จัดหน้าแรกเอง: แต่ละส่วนอยู่หน้าแรกหรือในเมนูก็ได้ (จำไว้ในเครื่อง)
-const SECS=[['summary','สรุป'],['rcpt','ใบเสร็จรายวัน'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['budget','งบรายหมวด'],['start','เงินตั้งต้น'],['settings','แพ็กเกจและการตั้งค่า']];
+const SECS=[['summary','สรุป'],['rcpt','ใบเสร็จรายวัน'],['alarm','นาฬิกาปลุก'],['backup','สำรองข้อมูล'],['list','รายการรายวัน'],['budget','งบรายหมวด'],['start','เงินตั้งต้น'],['settings','แพ็กเกจและการตั้งค่า']];
 const getHome=()=>{try{const v=JSON.parse(localStorage.getItem('pw-home'));if(Array.isArray(v))return v}catch(e){}return ['summary','rcpt']};
 function applyLayout(){
   const home=getHome();
@@ -1481,6 +1519,37 @@ tapNav('toreceipt',goReceipt);        // รายจ่ายวันนี้
 tapNav('toreceipt2',goReceipt);       // รายรับวันนี้ → ใบเสร็จรายวัน
 tapNav('tosummaryin',()=>goSummary('month'));   // รายรับเดือนนี้ → สรุปเดือน
 tapNav('tosummaryout',()=>goSummary('month'));  // รายจ่ายเดือนนี้ → สรุปเดือน
+
+// ===== นาฬิกาปลุก (Premium/เจ้าของ) · โหมดข้างเตียง =====
+let alarms=[];try{alarms=JSON.parse(localStorage.getItem('pw-alarms'))||[]}catch(e){}
+let bedOn=false,wl=null,actx=null,keepNode=null,ringTimer=null,firedKey='';
+const saveAlarms=()=>{try{localStorage.setItem('pw-alarms',JSON.stringify(alarms))}catch(e){}};
+function renderAlarms(){const el=$('allist');if(!el)return;
+  el.innerHTML=alarms.length?alarms.slice().sort((a,b)=>a.t<b.t?-1:1).map(a=>`<div class="alitem${a.on?'':' off'}"><span class="at">${a.t}</span><span style="flex:1"></span><button class="btn" data-tog="${a.t}">${a.on?'เปิด':'ปิด'}</button><span class="x" data-del="${a.t}" title="ลบ">✕</span></div>`).join(''):'<p class="empty">ยังไม่มีเวลาปลุก</p>';}
+function reqWake(){try{if('wakeLock'in navigator)navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(bedOn&&document.visibilityState=='visible'&&!wl)reqWake()});
+function ensureAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state=='suspended')actx.resume();
+  if(!keepNode){const o=actx.createOscillator(),g=actx.createGain();g.gain.value=0.0001;o.connect(g).connect(actx.destination);o.start();keepNode=o}}catch(e){}}
+function beep(f){if(!actx)return;try{const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f||880;
+  g.gain.setValueAtTime(0.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.7,actx.currentTime+0.04);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.38);
+  o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+0.4)}catch(e){}}
+function ring(t){$('alringtime').textContent=t;$('alring').hidden=false;ensureAudio();
+  if(ringTimer)clearInterval(ringTimer);ringTimer=setInterval(()=>{beep(988);setTimeout(()=>beep(740),190);try{navigator.vibrate&&navigator.vibrate([400,180,400])}catch(e){}},900);}
+function stopRing(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}const r=$('alring');if(r)r.hidden=true;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function alTick(){if(!$('alnow'))return;const d=new Date(),now=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if(bedOn)$('alnow').textContent=now+':'+String(d.getSeconds()).padStart(2,'0');
+  if(bedOn){const key=d.toDateString()+now;if(key!=firedKey&&alarms.some(a=>a.on&&a.t==now)){firedKey=key;ring(now)}}}
+setInterval(alTick,1000);
+{const a=$('aladd');if(a)a.onclick=()=>{const t=$('altime').value;if(!t)return;if(!alarms.some(x=>x.t==t))alarms.push({t,on:true});saveAlarms();renderAlarms();toast('เพิ่มปลุก '+t)};}
+{const l=$('allist');if(l)l.onclick=e=>{const tg=e.target.closest('[data-tog]'),dl=e.target.closest('[data-del]');
+  if(tg){const a=alarms.find(x=>x.t==tg.dataset.tog);if(a)a.on=!a.on;saveAlarms();renderAlarms()}
+  else if(dl){alarms=alarms.filter(x=>x.t!=dl.dataset.del);saveAlarms();renderAlarms()}};}
+{const s=$('alstop');if(s)s.onclick=stopRing;}
+{const z=$('alsnooze');if(z)z.onclick=()=>{stopRing();const d=new Date(Date.now()+5*60000),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(!alarms.some(a=>a.t==t))alarms.push({t,on:true});saveAlarms();renderAlarms();toast('เลื่อนปลุกไป '+t)};}
+{const b=$('albed');if(b)b.onclick=()=>{bedOn=!bedOn;
+  if(bedOn){ensureAudio();reqWake();beep(880);b.textContent='■ หยุดโหมดข้างเตียง';b.classList.add('albed-on');toast('เปิดโหมดข้างเตียง หน้าจอจะไม่ดับ')}
+  else{if(wl){try{wl.release()}catch(e){}wl=null}b.textContent='▶ เริ่มโหมดข้างเตียง';b.classList.remove('albed-on');$('alnow').textContent='--:--';toast('ปิดโหมดข้างเตียงแล้ว')}};}
+renderAlarms();
 // จัดการหมวดหมู่ที่เพิ่มเอง
 let catT='ex',catIcon='gift',catDel=null;
 function saveCats(){try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}
@@ -1543,7 +1612,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1797222733';
+const BUILD='b1797229464';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
