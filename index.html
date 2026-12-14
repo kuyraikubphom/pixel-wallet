@@ -454,7 +454,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <small id="daytitle">วันนี้</small>
   <div class="big pix" id="dnet">฿0</div>
   <div class="io">
-    <div>รายรับวันนี้<b id="dtin">0</b></div>
+    <div id="toreceipt2" role="button" tabindex="0" title="แตะดูใบเสร็จรายวัน" style="cursor:pointer">รายรับวันนี้<b id="dtin">0</b></div>
     <div id="toreceipt" role="button" tabindex="0" title="แตะดูใบเสร็จรายวัน" style="cursor:pointer">รายจ่ายวันนี้<b id="dtout">0</b></div>
   </div>
   <div class="daily" id="daily" hidden></div>
@@ -464,8 +464,8 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
     <div class="big pix" id="balance" style="font-size:clamp(18px,5.5vw,26px)">฿0</div>
     <div class="meter" id="meter" title="ใช้ไปแล้ว"><div id="meterf" style="width:0"></div></div>
     <div class="io">
-      <div>รายรับเดือนนี้<b id="tin">0</b></div>
-      <div>รายจ่ายเดือนนี้<b id="tout">0</b></div>
+      <div id="tosummaryin" role="button" tabindex="0" title="แตะดูสรุปเดือนนี้" style="cursor:pointer">รายรับเดือนนี้<b id="tin">0</b></div>
+      <div id="tosummaryout" role="button" tabindex="0" title="แตะดูสรุปเดือนนี้" style="cursor:pointer">รายจ่ายเดือนนี้<b id="tout">0</b></div>
     </div>
   </div>
 </section>
@@ -1472,7 +1472,15 @@ function goReceipt(){rDay=iso(new Date());openRC.clear();
   const sec=document.querySelector('[data-page="rcpt"]');
   if(sec&&!sec.hidden&&!sec.classList.contains('locked'))setTimeout(()=>sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60);
   else if(typeof openMore=='function')openMore('rcpt');}
-{const tr=$('toreceipt');if(tr){tr.onclick=goReceipt;tr.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();goReceipt()}}}}
+function goSummary(tab){sumTab=tab||'month';if(sumTab=='day')sumDay=null;render();
+  const sec=document.querySelector('[data-page="summary"]');
+  if(sec&&!sec.hidden&&!sec.classList.contains('locked'))setTimeout(()=>sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),60);
+  else if(typeof openMore=='function')openMore('summary');}
+function tapNav(id,fn){const el=$(id);if(el){el.onclick=fn;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();fn()}}}}
+tapNav('toreceipt',goReceipt);        // รายจ่ายวันนี้ → ใบเสร็จรายวัน
+tapNav('toreceipt2',goReceipt);       // รายรับวันนี้ → ใบเสร็จรายวัน
+tapNav('tosummaryin',()=>goSummary('month'));   // รายรับเดือนนี้ → สรุปเดือน
+tapNav('tosummaryout',()=>goSummary('month'));  // รายจ่ายเดือนนี้ → สรุปเดือน
 // จัดการหมวดหมู่ที่เพิ่มเอง
 let catT='ex',catIcon='gift',catDel=null;
 function saveCats(){try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}
@@ -1535,7 +1543,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1796838706';
+const BUILD='b1797222733';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
