@@ -497,7 +497,14 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
     <div class="meter" id="dbudmeter"><div id="dbudfill" style="width:0"></div></div>
     <div class="dbleft"><small>เหลือใช้วันนี้</small><div class="big pix" id="dbudleft">฿0</div></div>
     <p class="note" id="dbudmsg" style="margin:4px 0 0"></p>
-    <div style="margin-top:10px"><button class="btn" id="dbudedit">แก้งบ</button></div>
+    <div style="margin-top:10px"><button class="btn" id="dbudedit">แก้งบ</button> <button class="btn warn" id="dbuddel">ลบงบ</button></div>
+  </div>
+  <div style="margin-top:12px;border-top:3px dotted var(--soft);padding-top:10px">
+    <button class="btn" id="dcattog" aria-expanded="false">แยกงบตามหมวด +</button>
+    <div id="dcatwrap" hidden>
+      <p class="note" style="margin:8px 0">ตั้งงบต่อวันของแต่ละหมวด แอปจะเตือนเมื่อใช้ถึง 80% และเกินงบ</p>
+      <div id="dcatbud"></div>
+    </div>
   </div>
 </section>
 
@@ -962,7 +969,7 @@ function render(){
   {const td=iso(new Date()),dx=tx.filter(x=>x.d==td),dI=dx.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0),dO=dx.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0),net=dI-dO;
    $('daytitle').textContent='วันนี้ '+toDMY(td);$('dnet').textContent=(net<0?'-':net>0?'+':'')+fmt(Math.abs(net));
    $('dtin').textContent=fmt(dI);$('dtout').textContent=fmt(dO);
-   renderDayBudget(dO);
+   renderDayBudget(dO);renderDayCatBud();
    const other=curKey()!=td.slice(0,7),open=other||mOpen;$('mbox').hidden=!open;$('mtog').hidden=other;
    $('mtog').textContent=open?'ซ่อนยอดทั้งเดือน -':'ดูทั้งเดือน +';$('mtog').setAttribute('aria-expanded',open);
    $('mtitle').textContent='คงเหลือ'+(other?' '+$('mlabel').textContent:'เดือนนี้')}
@@ -1376,9 +1383,39 @@ $('dbudsave').onclick=()=>{const v=parseFloat(String($('dbud').value).replace(/,
   toast('ตั้งงบวันนี้ '+fmt(v)+' แล้ว');$('dbud').value='';render()};
 $('dbud').addEventListener('keydown',e=>{if(e.key=='Enter')$('dbudsave').click()});
 $('dbudedit').onclick=()=>{$('dbset').hidden=false;$('dbudview').hidden=true;$('dbud').value=dayBudget()||'';$('dbud').focus()};
+$('dbuddel').onclick=()=>{try{localStorage.removeItem('pw-daybudget')}catch(e){}toast('ลบงบวันนี้แล้ว');render()};
+// งบรายวันแยกตามหมวด (เก็บในเครื่อง เป็นงบต่อวันของแต่ละหมวด)
+let dayCatBud={};try{dayCatBud=JSON.parse(localStorage.getItem('pw-daycatbud')||'{}')||{}}catch(e){}
+let dbcEdit=null,dcatOpen=false;
+function saveDayCatBud(){try{localStorage.setItem('pw-daycatbud',JSON.stringify(dayCatBud))}catch(e){}}
+const spentTodayCat=c=>{const td=iso(new Date());return tx.filter(x=>x.t=='ex'&&x.c==c&&x.d==td).reduce((s,x)=>s+x.a,0)};
+function renderDayCatBud(){
+  $('dcatwrap').hidden=!dcatOpen;
+  $('dcattog').textContent=dcatOpen?'แยกงบตามหมวด -':'แยกงบตามหมวด +';
+  $('dcattog').setAttribute('aria-expanded',dcatOpen);
+  if(!dcatOpen)return;
+  $('dcatbud').innerHTML=CATS.ex.map(([k,n])=>{const b=dayCatBud[k]||0,sp=spentTodayCat(k),p=b?Math.round(sp/b*100):0;
+    return `<div class="bud">${sprite(k)}<div><div>${n}</div><div class="n">${b?`${fmt(sp)} / ${fmt(b)} · ${p}%${p>=100?' เกินงบ':''}`:`ใช้วันนี้ ${fmt(sp)} · ยังไม่ตั้งงบ`}</div>${b?`<div class="bbar"><i class="${bClass(p)}" style="width:${Math.min(100,p)}%"></i></div>`:''}</div><button class="btn" data-dbk="${k}">${b?'แก้':'ตั้งงบ'}</button></div>`+
+      (dbcEdit==k?`<div class="bedit"><input class="in" id="dbin" inputmode="decimal" placeholder="บาท/วัน" value="${b||''}" aria-label="งบ${n}ต่อวัน"><button class="btn go" data-dbsave="${k}">บันทึก</button>${b?`<button class="btn" data-dbdel="${k}">ลบงบ</button>`:''}</div>`:'');}).join('');
+  if(dbcEdit){const i=$('dbin');i&&i.focus()}
+}
+$('dcattog').onclick=()=>{dcatOpen=!dcatOpen;if(!dcatOpen)dbcEdit=null;renderDayCatBud()};
+$('dcatbud').onclick=e=>{
+  const k=e.target.closest('[data-dbk]'),sv=e.target.closest('[data-dbsave]'),dl=e.target.closest('[data-dbdel]');
+  if(k){dbcEdit=dbcEdit==k.dataset.dbk?null:k.dataset.dbk;renderDayCatBud();return}
+  if(sv){const v=parseFloat(($('dbin').value||'').replace(/,/g,''));if(!(v>0)){toast('ใส่งบเป็นตัวเลขก่อนนะ');return}
+    dayCatBud[sv.dataset.dbsave]=v;dbcEdit=null;saveDayCatBud();renderDayCatBud();toast('ตั้งงบหมวดต่อวันแล้ว');return}
+  if(dl){delete dayCatBud[dl.dataset.dbdel];dbcEdit=null;saveDayCatBud();renderDayCatBud();toast('ลบงบหมวดแล้ว')}};
+$('dcatbud').onkeydown=e=>{if(e.key=='Enter'&&e.target.id=='dbin'){const b=$('dcatbud').querySelector('[data-dbsave]');b&&b.click()}};
 function dayBudgetAlert(rec){
-  if(rec.t!='ex')return;const b=dayBudget();if(!b)return;
-  if(rec.d!=iso(new Date()))return;
+  if(rec.t!='ex')return;
+  const td=iso(new Date());
+  if(rec.d==td){const cb=dayCatBud[rec.c];
+    if(cb){const after=spentTodayCat(rec.c),before=after-rec.a,nm=catName('ex',rec.c);
+      if(after>=cb&&before<cb)toast('⚠️ เกินงบ'+nm+'วันนี้ '+fmt(after-cb),4000);
+      else if(after/cb>=.8&&before/cb<.8)toast('⚠️ งบ'+nm+'วันนี้ใกล้หมด ใช้ได้อีก '+fmt(cb-after),4000);}}
+  const b=dayBudget();if(!b)return;
+  if(rec.d!=td)return;
   const used=tx.filter(x=>x.t=='ex'&&x.d==rec.d).reduce((s,x)=>s+x.a,0),left=b-used,before=used-rec.a;
   if(used>=b&&before<b)toast('⚠️ เกินงบวันนี้แล้ว '+fmt(used-b)+' (งบ '+fmt(b)+')',4000);
   else if(used/b>=.8&&before/b<.8)toast('⚠️ ใกล้หมดงบวันนี้ ใช้ได้อีก '+fmt(left),4000);
@@ -1612,7 +1649,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1797229464';
+const BUILD='b1797301566';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
