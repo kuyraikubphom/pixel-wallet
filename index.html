@@ -583,6 +583,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
   <button class="btn mitem" data-open="backup"><b>สำรองข้อมูล</b><span>ดาวน์โหลดรายการทั้งหมดเป็นไฟล์</span></button>
   <button class="btn mitem" data-open="settings"><b>แพ็กเกจและการตั้งค่า</b><span>รหัสปลดล็อก ธีม Google Sheets แจ้งเตือน</span></button>
+  <button class="btn mitem" id="msalary" data-open="salary" hidden><b>เงินเดือน</b><span>บันทึกเงินเดือนและ KPI เข้ารายรับอัตโนมัติ (เฉพาะคุณ)</span></button>
 </div>
 <section class="px" data-page="layout" data-fixed>
   <h2>จัดหน้าแรก</h2>
@@ -635,6 +636,25 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <p class="note" style="margin-top:-6px">ทุกเดือนใหม่เริ่มที่ 0 ตั้งเองได้ถ้ามีเงินเก็บยกมา</p>
   <div class="start">เงินตั้งต้น <b class="pix" id="startv" style="font-size:13px">฿0</b> <span id="startsrc" style="opacity:.8;font-size:13px"></span><button class="btn" id="sbtn">แก้</button></div>
   <div class="sedit" id="sedit" hidden><input id="sin2" inputmode="decimal" placeholder="0" aria-label="เงินตั้งต้นเดือนนี้"><button class="btn" id="sok">ตกลง</button><button class="btn" id="sauto" title="ตั้งเงินตั้งต้นเดือนนี้เป็น 0">ตั้งเป็น 0</button></div>
+</section>
+<section class="px" data-page="salary">
+  <h2>เงินเดือน</h2>
+  <p class="note" style="margin-top:-6px">เฉพาะเจ้าของแอป · แอปจะบันทึกเงินเดือนและ KPI เข้า “รายรับ” ให้อัตโนมัติตามวันจ่าย</p>
+  <div class="row2">
+    <div><label for="salbase">ฐานเงินเดือน (บาท)</label><input class="in" id="salbase" inputmode="decimal" placeholder="20000" autocomplete="off"></div>
+    <div><label for="salkpi">ค่า KPI (บาท)</label><input class="in" id="salkpi" inputmode="decimal" placeholder="5000" autocomplete="off"></div>
+  </div>
+  <div class="row2">
+    <div><label for="salins">หักประกัน (บาท)</label><input class="in" id="salins" inputmode="decimal" placeholder="500" autocomplete="off"></div>
+    <div><label for="salsso">ประกันสังคม (บาท)</label><input class="in" id="salsso" inputmode="decimal" placeholder="800" autocomplete="off"></div>
+  </div>
+  <label for="salstart">เริ่มงานเดือน (ดด/ปปปป)</label>
+  <input class="in" id="salstart" inputmode="numeric" placeholder="12/2026" maxlength="7" autocomplete="off">
+  <div class="acts" style="margin-top:12px"><button class="btn go" id="salsave">บันทึกการตั้งค่า</button></div>
+  <div class="dbleft" style="margin-top:12px"><small>เงินเดือนสุทธิต่อเดือน (หลังหักประกัน+ประกันสังคม)</small><div class="big pix" id="salnet">฿0</div></div>
+  <h3 style="margin:16px 0 4px">กำหนดจ่าย</h3>
+  <p class="note" style="margin-top:0">เงินเดือนออกเย็นวันสุดท้ายของเดือน · KPI ออกวันที่ 15 ของเดือนถัดไป</p>
+  <div id="sallist"></div>
 </section>
 <section class="px" data-page="settings">
   <h2>แพ็กเกจของฉัน</h2>
@@ -835,7 +855,7 @@ function applyLocks(){
     if(prem&&lc)lc.remove();const mi=document.querySelector('[data-open="alarm"] b');if(mi)mi.dataset.pro=prem?'':'Premium';}}
   const sm=SHEETMODE();
   ['opensheet','reload','slipsw'].forEach(id=>{const el=$(id);if(el)el.hidden=!sm});
-  ['notif','ptest'].forEach(id=>{const el=$(id);if(el)el.hidden=!OWNER}); // แจ้งเตือนผ่านเซิร์ฟเวอร์เจ้าของเท่านั้น
+  ['notif','ptest','msalary'].forEach(id=>{const el=$(id);if(el)el.hidden=!OWNER}); // แจ้งเตือน/เงินเดือน เฉพาะเจ้าของ
   {const ol=$('ownerlink');if(ol)ol.hidden=!OWNER}
   if(!sm){status(can.pro()?'ยังไม่ได้เชื่อม Google Sheets':'เก็บข้อมูลในเครื่องนี้ · เชื่อม Google Sheets ได้ในแพ็กเกจ Pro');$('keybox').hidden=false;$('setupnote').hidden=!can.pro()}
   $('bknote').textContent=sm?'ข้อมูลทั้งหมดอยู่ใน Google Sheets อยู่แล้ว ปุ่มนี้ดาวน์โหลดสำเนาเก็บไว้อีกชุด':'ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าล้างแอปหรือเปลี่ยนเครื่องข้อมูลจะหาย ควรดาวน์โหลดไฟล์สำรองเก็บไว้เป็นประจำ แล้วนำเข้าคืนได้';
@@ -846,6 +866,7 @@ function renderPlan(){
   box.innerHTML=`<div class="planrow"><b>${PLAN_T[e.plan]}</b>${e.plan=='premium'?`<small>ใช้ได้ถึง ${toDMY(e.exp)}</small>`:''}${e.expired&&e.plan!='premium'?'<small>Premium หมดอายุแล้ว ต่ออายุเพื่อใช้ทุกธีม</small>':''}</div>
     <p class="note" style="margin:4px 0 0">${e.plan=='none'?'ทดลองใช้ได้ '+TRIAL_MAX+' รายการ ('+Math.min(tx.length,TRIAL_MAX)+'/'+TRIAL_MAX+')':'ธีมที่ใช้ได้: '+esc(th)}${e.names.length?' · ผู้ซื้อ: '+esc(e.names.join(', ')):''}</p>`;
   $('adminbox').hidden=!OWNER;
+  salaryAuto();
 }
 async function gs(fn,arg){
   if(!K)throw new Error('ยังไม่มีรหัสแอป');
@@ -869,7 +890,7 @@ async function load(){
     {let lt=[];try{lt=JSON.parse(localStorage.getItem('pw-ltx')||'[]')}catch(e){}if(!tx.length&&lt.length){tx=lt;setTimeout(()=>{persist();try{localStorage.setItem('pw-ltx-moved',localStorage.getItem('pw-ltx'));localStorage.removeItem('pw-ltx')}catch(e){}toast('ย้ายรายการจากเครื่องขึ้น Google Sheets แล้ว',2600)},300)}}starts=r.starts||{};if(Array.isArray(r.cats)){if(r.cats.length){customCats=r.cats;try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}rebuildCats();renderCats()}else if(customCats.length)saveCats()}
     if(r.catmap&&typeof r.catmap=='object'){catmap={...r.catmap,...catmap};try{localStorage.setItem('pw-catmap',JSON.stringify(catmap))}catch(e){}if(Object.keys(catmap).length>Object.keys(r.catmap).length)fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catmapset',m:catmap})}).catch(()=>{})}
     if(r.budgets&&typeof r.budgets=='object'){if(Object.keys(r.budgets).length){budgets=r.budgets;try{localStorage.setItem('pw-budgets',JSON.stringify(budgets))}catch(e){}}else if(Object.keys(budgets).length)saveBudgets()}if(r.url)$('opensheet').href=r.url;loaded=true;slipLabel(!!r.slipAuto);
-    status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
+    salaryAuto();status('เชื่อมกับชีตแล้ว มีทั้งหมด '+tx.length+' รายการ');render();ensurePush();
     if(pendingR){const d=pendingR;pendingR=null;openReceipt(d)}
     renderAndroid();renderPending();if(pendingAdd){const p=pendingAdd;pendingAdd=null;openAdd(p)}}
   catch(e){status('โหลดข้อมูลไม่สำเร็จ: '+(e&&e.message||e)+' ลองกด "โหลดข้อมูลใหม่"');toast('โหลดข้อมูลไม่สำเร็จ ดูรายละเอียดในเมนูอื่น ๆ',3000);if(/รหัส/.test(e&&e.message)){$('keybox').hidden=false;openMore('settings')}}
@@ -975,7 +996,7 @@ function render(){
    $('mtitle').textContent='คงเหลือ'+(other?' '+$('mlabel').textContent:'เดือนนี้')}
   renderSummary();
   renderReceipts();
-  renderList(mt);renderBudgets(mt);
+  renderList(mt);renderBudgets(mt);renderSalary();
 }
 // รายการรายวัน: แสดงทีละวัน สรุปยอดตามหมวด แตะหมวดเพื่อดู/แก้รายการข้างใน
 let lDay=null,openCat=null;
@@ -1420,6 +1441,52 @@ function dayBudgetAlert(rec){
   if(used>=b&&before<b)toast('⚠️ เกินงบวันนี้แล้ว '+fmt(used-b)+' (งบ '+fmt(b)+')',4000);
   else if(used/b>=.8&&before/b<.8)toast('⚠️ ใกล้หมดงบวันนี้ ใช้ได้อีก '+fmt(left),4000);
 }
+// เงินเดือน (เฉพาะเจ้าของ) — บันทึกเงินเดือน+KPI เข้ารายรับอัตโนมัติตามวันจ่าย
+const SAL_DEF={base:20000,kpi:5000,ins:500,sso:800,start:'2026-12'};
+let salary=Object.assign({},SAL_DEF);try{const s=JSON.parse(localStorage.getItem('pw-salary')||'null');if(s)salary=Object.assign({},SAL_DEF,s)}catch(e){}
+let salRan=false;
+function saveSalary(){try{localStorage.setItem('pw-salary',JSON.stringify(salary))}catch(e){}}
+const salNet=()=>Math.max(0,(+salary.base||0)-(+salary.ins||0)-(+salary.sso||0));
+// ยึดรายการจริงเป็นหลัก (ถ้าข้อมูลหายแล้วกลับมา จะเติมเงินเดือนที่ควรได้ให้ใหม่เอง)
+const salExists=p=>tx.some(x=>x.t=='in'&&x.c=='coin'&&x.d==p.d&&x.n==p.n);
+const pad2=n=>String(n).padStart(2,'0');
+function salSchedule(){
+  const m=String(salary.start||SAL_DEF.start).match(/(\d{4})-(\d{1,2})/);if(!m)return [];
+  let y=+m[1],mo=+m[2]-1;
+  const now=new Date(),endY=now.getFullYear(),endM=now.getMonth()+1;
+  const out=[];let guard=0;
+  while(guard++<240){
+    const key=y+'-'+pad2(mo+1);
+    out.push({id:'sal-'+key,d:iso(new Date(y,mo+1,0)),a:salNet(),n:'เงินเดือน '+SM_TH[mo]+' '+y});
+    out.push({id:'kpi-'+key,d:iso(new Date(y,mo+1,15)),a:(+salary.kpi||0),n:'KPI '+SM_TH[mo]+' '+y});
+    if(y>endY||(y===endY&&mo+1>endM))break;
+    mo++;if(mo>11){mo=0;y++}
+  }
+  return out.filter(p=>p.a>0).sort((a,b)=>a.d.localeCompare(b.d));
+}
+function salaryAuto(){
+  if(salRan||!loaded||!OWNER)return;salRan=true;
+  const today=iso(new Date());let added=0;
+  salSchedule().forEach(p=>{if(p.d<=today&&!salExists(p)){
+    tx.push({id:Date.now()+added,t:'in',c:'coin',a:p.a,d:p.d,n:p.n});added++}});
+  if(added){toast('บันทึกเงินเดือน/KPI เข้ารายรับ '+added+' รายการแล้ว',3500);persist();render()}
+}
+function renderSalary(){
+  if(!$('salnet'))return;
+  const foc=document.activeElement&&['salbase','salkpi','salins','salsso','salstart'].includes(document.activeElement.id);
+  if(!foc){$('salbase').value=salary.base||'';$('salkpi').value=salary.kpi||'';$('salins').value=salary.ins||'';$('salsso').value=salary.sso||'';
+    const sm=String(salary.start||'').match(/(\d{4})-(\d{1,2})/);$('salstart').value=sm?pad2(+sm[2])+'/'+sm[1]:''}
+  $('salnet').textContent=fmt(salNet());
+  const today=iso(new Date());
+  $('sallist').innerHTML=salSchedule().map(p=>{const paid=salExists(p),future=p.d>today;
+    const st=paid?'<span style="color:var(--inc)">บันทึกแล้ว ✓</span>':future?'<span style="color:var(--mute)">รอจ่าย</span>':'<span style="color:var(--acc)">ยังไม่บันทึก</span>';
+    return `<div class="bud" style="grid-template-columns:34px minmax(0,1fr) auto">${sprite('coin')}<div><div>${p.n}</div><div class="n">${toDMY(p.d)} · ${st}</div></div><span class="num plus">+${fmt(p.a)}</span></div>`}).join('')||'<p class="empty">ยังไม่มีกำหนดจ่าย ตั้งค่าด้านบนก่อนนะ</p>';
+}
+$('salsave').onclick=()=>{
+  const g=id=>parseFloat(String($(id).value||'').replace(/,/g,''))||0;
+  const sm=String($('salstart').value||'').match(/(\d{1,2})\/(\d{4})/);
+  salary={base:g('salbase'),kpi:g('salkpi'),ins:g('salins'),sso:g('salsso'),start:sm?sm[2]+'-'+pad2(+sm[1]):SAL_DEF.start};
+  saveSalary();salRan=false;salaryAuto();renderSalary();render();toast('บันทึกการตั้งค่าเงินเดือนแล้ว')};
 function budgetAlert(rec){
   dayBudgetAlert(rec);
   if(rec.t!='ex')return;const b=budgets[rec.c];if(!b)return;
@@ -1509,7 +1576,7 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',alarm:'นาฬิกาปลุก',list:'รายการรายวัน',budget:'งบรายหมวด',start:'เงินตั้งต้น',settings:'แพ็กเกจและการตั้งค่า'};
+const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',alarm:'นาฬิกาปลุก',list:'รายการรายวัน',budget:'งบรายหมวด',start:'เงินตั้งต้น',salary:'เงินเดือน',settings:'แพ็กเกจและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
   if(page=='catset'){catDel=null;setTimeout(renderCatSet)}
@@ -1649,7 +1716,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1797301566';
+const BUILD='b1797335361';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
