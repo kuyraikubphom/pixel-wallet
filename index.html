@@ -601,6 +601,9 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <div class="acts" style="margin-top:12px"><button class="btn go" id="cadd">เพิ่มหมวด</button></div>
   <h3 style="margin:18px 0 6px">หมวดที่เพิ่มไว้</h3>
   <div id="clist"></div>
+  <h3 style="margin:18px 0 6px">จัดลำดับหมวด</h3>
+  <p class="note" style="margin-top:-6px">กดปุ่มลูกศรเลื่อนขึ้น-ลง เรียงหมวดตามที่ชอบ ("อื่น ๆ" อยู่ท้ายสุดเสมอ)</p>
+  <div id="catsort"></div>
 </section>
 <section class="px" data-page="backup">
   <h2>สำรองข้อมูล</h2>
@@ -736,6 +739,7 @@ baby:["..1111..",".122221.","12122121","12222221","12211221",".122221.","..1111.
 // หมวดที่ผู้ใช้เพิ่มเอง {t,k,n,i}
 const ICONS=['food','ride','home','shop','game','care','smoke','coin','tag','star','gift','pet','phone','book','coffee','fuel','plane','baby','box'];
 let customCats=[];try{customCats=JSON.parse(localStorage.getItem('pw-cats')||'[]')||[]}catch(e){}
+let catOrder={};try{catOrder=JSON.parse(localStorage.getItem('pw-catorder')||'{}')||{}}catch(e){}
 const ICON={};
 const CATS={ex:[["food","อาหาร"],["ride","เดินทาง"],["home","บ้าน/บิล"],["shop","ช้อปปิ้ง"],["game","บันเทิง"],["care","สุขภาพ"],["smoke","บุหรี่"],["box","อื่น ๆ"]],
 in:[["coin","เงินเดือน"],["tag","ขายของ"],["star","งานเสริม"],["box","อื่น ๆ"]]};
@@ -744,8 +748,11 @@ const CCOL={ex:{food:0,ride:3,home:1,shop:4,game:2,care:5,smoke:7,box:6},in:{coi
 const BASE={ex:CATS.ex.slice(),in:CATS.in.slice()};
 function rebuildCats(){
   ['ex','in'].forEach(t=>{const base=BASE[t].filter(c=>c[0]!='box'),mine=customCats.filter(c=>c.t==t);
-    CATS[t]=[...base,...mine.map(c=>[c.k,c.n]),['box','อื่น ๆ']];
-    mine.forEach((c,i)=>{ICON[c.k]=c.i;CCOL[t][c.k]=(i*3+2)%8})});
+    mine.forEach((c,i)=>{ICON[c.k]=c.i;if(CCOL[t][c.k]==null)CCOL[t][c.k]=(i*3+2)%8});
+    let list=[...base,...mine.map(c=>[c.k,c.n])];
+    const ord=catOrder[t];
+    if(Array.isArray(ord))list.sort((a,b)=>{const ia=ord.indexOf(a[0]),ib=ord.indexOf(b[0]);return (ia<0?999:ia)-(ib<0?999:ib)});
+    CATS[t]=[...list,['box','อื่น ๆ']]});
 }
 rebuildCats();
 const ccol=(t,k)=>'var(--c'+((CCOL[t]||{})[k]??6)+')';
@@ -1658,14 +1665,20 @@ renderAlarms();
 let catT='ex',catIcon='gift',catDel=null;
 function saveCats(){try{localStorage.setItem('pw-cats',JSON.stringify(customCats))}catch(e){}
   if(SHEETMODE())fetch(API,{method:'POST',body:JSON.stringify({k:K,a:'catsset',cats:customCats})}).catch(()=>{})}
+function saveCatOrder(){try{localStorage.setItem('pw-catorder',JSON.stringify(catOrder))}catch(e){}}
 function renderCatSet(){
   $('ctin').className='btn'+(catT=='in'?' on':'');$('ctex').className='btn'+(catT=='ex'?' on ex':'');
   $('icgrid').innerHTML=ICONS.map(i=>`<button class="btn${i==catIcon?' on':''}" data-ic="${i}" aria-label="ไอคอน ${i}" aria-pressed="${i==catIcon}">${sprite(i)}</button>`).join('');
   $('clist').innerHTML=customCats.length?customCats.map(c=>`<div class="bud">${sprite(c.k)}<div><div>${esc(c.n)}</div><div class="n">${c.t=='in'?'รายรับ':'รายจ่าย'}</div></div><button class="btn" data-cdel="${c.k}">${catDel==c.k?'ยืนยันลบ':'ลบ'}</button></div>${catDel==c.k?'<p class="warn" style="margin:4px 0 8px">รายการเดิมในหมวดนี้จะกลายเป็น "อื่น ๆ" กดยืนยันลบอีกครั้ง</p>':''}`).join(''):'<p class="empty">ยังไม่มีหมวดที่เพิ่มเอง</p>';
+  const so=CATS[catT].filter(c=>c[0]!='box');
+  $('catsort').innerHTML=so.map((c,i)=>`<div class="bud" style="grid-template-columns:34px minmax(0,1fr) auto auto;gap:6px">${sprite(c[0])}<div>${esc(c[1])}</div><button class="btn" data-cmove="up" data-ck="${c[0]}" aria-label="เลื่อนขึ้น"${i==0?' disabled':''}>▲</button><button class="btn" data-cmove="down" data-ck="${c[0]}" aria-label="เลื่อนลง"${i==so.length-1?' disabled':''}>▼</button></div>`).join('');
 }
 $('more').addEventListener('click',e=>{
   const ct=e.target.closest('[data-ct]');if(ct){catT=ct.dataset.ct;renderCatSet();return}
   const ic=e.target.closest('[data-ic]');if(ic){catIcon=ic.dataset.ic;renderCatSet();return}
+  const mv=e.target.closest('[data-cmove]');if(mv){const k=mv.dataset.ck;let order=CATS[catT].filter(c=>c[0]!='box').map(c=>c[0]);
+    const i=order.indexOf(k),j=mv.dataset.cmove=='up'?i-1:i+1;if(i<0||j<0||j>=order.length)return;
+    [order[i],order[j]]=[order[j],order[i]];catOrder[catT]=order;saveCatOrder();rebuildCats();renderCatSet();renderCats();render();return}
   const dl=e.target.closest('[data-cdel]');if(dl){const k=dl.dataset.cdel;if(catDel!=k){catDel=k;renderCatSet();return}
     customCats=customCats.filter(c=>c.k!=k);catDel=null;rebuildCats();saveCats();renderCatSet();renderCats();render();toast('ลบหมวดแล้ว');return}
 });
@@ -1716,7 +1729,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1797335361';
+const BUILD='b1797482022';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
