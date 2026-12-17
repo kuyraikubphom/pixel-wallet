@@ -338,6 +338,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -16px rgba(79,70,229,
 :root[data-skin="mu-sage"]{--bg:light-dark(#f1f3ea,#181c16);--card:light-dark(#fbfcf7,#21261e);--ink:light-dark(#3c4a36,#e3eadb);--acc:light-dark(#8fa682,#a3bb95);--lt:light-dark(#dbe5cf,#33402e);--mute:light-dark(#7a8672,#a7b29d);--red:light-dark(#b5654f,#e3947d);--inc:light-dark(#5f7f52,#a3c48f)}
 :root[data-skin="mu-rose"]{--bg:light-dark(#f8eeec,#1f1819);--card:light-dark(#fffafa,#292122);--ink:light-dark(#5a3b3a,#f0dfdc);--acc:light-dark(#cf968f,#dba7a0);--lt:light-dark(#f2d8d3,#4a3332);--mute:light-dark(#937472,#bba3a0);--red:light-dark(#b14f4a,#e8908a);--inc:light-dark(#6f8a6a,#a6c29f)}
 :root[data-skin="mu-sky"]{--bg:light-dark(#eef2f6,#161b20);--card:light-dark(#fbfdff,#1f262d);--ink:light-dark(#33475a,#dde7f0);--acc:light-dark(#86a0ba,#9db5cc);--lt:light-dark(#d6e2ed,#2c3a48);--mute:light-dark(#71808f,#9fb0bf);--red:light-dark(#b5584f,#e8938a);--inc:light-dark(#5f8a73,#97c7ad)}
+:root[data-skin="doonday"]{color-scheme:dark;--bg:#121915;--card:#1b2620;--ink:#e2ebe3;--acc:#84b394;--lt:#2b3831;--mute:#9bb0a3;--red:#e68974;--inc:#a6d3b3;--soft:#243029;--mid:#6f9a7f;--line:#2e3b33;--paper:#1f2b24;--num:'Press Start 2P'}
+:root[data-skin="doonday"] body{background:#101611;background-image:radial-gradient(120% 60% at 50% 110%,#1c2f24 0%,#101611 60%)}
 :root[data-skin="mu-ochre"]{--bg:light-dark(#f8f2e3,#1d1a12);--card:light-dark(#fffbf1,#27231a);--ink:light-dark(#5a4520,#f1e6cc);--acc:light-dark(#cf9e45,#ddb45f);--lt:light-dark(#f2e0b6,#4a3c1f);--mute:light-dark(#8c7a58,#b7a681);--red:light-dark(#b5533c,#e48b72);--inc:light-dark(#6f8a4a,#a8c48a)}
 :root[data-skin^="mu-"]{--mid:var(--acc);--soft:color-mix(in srgb,var(--ink) 7%,transparent);--line:color-mix(in srgb,var(--ink) 12%,transparent);--paper:var(--card)}
 [data-skin^="mu-"] body{font-family:"Anuphan",system-ui,sans-serif;background:var(--bg);background-image:none}
@@ -443,6 +445,7 @@ var ic=null,man=null,col=null,font=null;
 if(k=='2026'){ic=['icon-2026-192.png','apple-touch-icon-2026.png'];man='manifest-2026.json';col='#4f46e5';font=F+'Plus+Jakarta+Sans:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap'}
 else if(MU[k]){var o=localStorage.getItem('pw-logo')||MU[k][1],p=k.slice(3);if(!/^(cat|bag|gourd|fish|beads)$/.test(o))o=MU[k][1];
   ic=['mu/'+o+'-'+p+'-192.png','mu/'+o+'-'+p+'-180.png'];man='mu/manifest-'+o+'-'+p+'.json';col=MU[k][0];font=F+'Anuphan:wght@300;400;500;600&display=swap';window.__muLogo=o}
+else if(k=='doonday'){col='#121915';font=F+'Anuphan:wght@300;400;500;600&display=swap'}
 else k='';
 if(k)d.dataset.skin=k;window.__skinIcon=ic?ic[0]:'icon-192.png';
 if(font){var l=document.createElement('link');l.rel='stylesheet';l.href=font;document.head.appendChild(l)}
@@ -682,6 +685,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
     <button class="btn" data-skin="mu-rose" aria-pressed="false"><img src="mu/beads-rose-192.png" alt=""><span>ชมพูฝุ่น</span></button>
     <button class="btn" data-skin="mu-sky" aria-pressed="false"><img src="mu/fish-sky-192.png" alt=""><span>ฟ้าหมอก</span></button>
     <button class="btn" data-skin="mu-ochre" aria-pressed="false"><img src="mu/bag-ochre-192.png" alt=""><span>ขมิ้น</span></button>
+    <button class="btn" data-skin="doonday" aria-pressed="false"><img src="icon-192.png" alt=""><span>ดูมส์เดย์</span></button>
     <button class="btn" data-skin="2026" aria-pressed="false"><img src="icon-2026-192.png" alt=""><span>2026 กระจกใส</span></button>
     <button class="btn" data-skin="" aria-pressed="false"><img src="icon-192.png" alt=""><span>พิกเซล</span></button>
   </div>
@@ -792,7 +796,7 @@ if(!OWNER){['ex','in'].forEach(t=>{const i=BASE[t].findIndex(c=>c[0]=='smoke');i
 
 /* ---------- แพ็กเกจ: เริ่มต้น / Pro / Premium / ธีม  ตรวจรหัสปลดล็อกด้วยลายเซ็นดิจิทัล (ปลอมไม่ได้) ---------- */
 const LIC_PUB='BOAl-ds4-RvC6Mp0XsChT6HjNZRmZnusyzsNv12oGjwZNz3toqapo5s1OqIUfPUs47DHdSv5iKKE8d-jUWM7-1U';
-const TRIAL_MAX=30, BUY_URL='https://lin.ee/vvTXXM1', THEMES=[['mu-sand','ดินเผา'],['mu-sage','เขียวเสจ'],['mu-rose','ชมพูฝุ่น'],['mu-sky','ฟ้าหมอก'],['mu-ochre','ขมิ้น'],['2026','2026 กระจกใส'],['pixel','พิกเซล']];
+const TRIAL_MAX=30, BUY_URL='https://lin.ee/vvTXXM1', THEMES=[['mu-sand','ดินเผา'],['mu-sage','เขียวเสจ'],['mu-rose','ชมพูฝุ่น'],['mu-sky','ฟ้าหมอก'],['mu-ochre','ขมิ้น'],['doonday','ดูมส์เดย์'],['2026','2026 กระจกใส'],['pixel','พิกเซล']];
 const PLAN_T={none:'ทดลองใช้',starter:'เริ่มต้น',pro:'Pro',premium:'Premium',owner:'เจ้าของแอป'};
 let ENT={plan:OWNER?'owner':'none',rank:OWNER?9:0,themes:new Set(['mu-sky']),all:OWNER,names:[],exp:null};
 const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -1729,7 +1733,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1797482022';
+const BUILD='b1797499387';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
@@ -1743,7 +1747,7 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hid
 // เลือกธีมหน้าตาและโลโก้
 (function(){
   const d=document.documentElement,g=id=>document.getElementById(id),cur=d.dataset.skin||'';
-  const PAL={'mu-sand':['#f6efe6','#fffaf4','#c8795a'],'mu-sage':['#f1f3ea','#fbfcf7','#8fa682'],'mu-rose':['#f8eeec','#fffafa','#cf968f'],'mu-sky':['#eef2f6','#fbfdff','#86a0ba'],'mu-ochre':['#f8f2e3','#fffbf1','#cf9e45'],'2026':['#f4f3ef','#ffffff','#7c3aed'],'':['#f3eed6','#fbf8ea','#6f8a5a']};
+  const PAL={'mu-sand':['#f6efe6','#fffaf4','#c8795a'],'mu-sage':['#f1f3ea','#fbfcf7','#8fa682'],'mu-rose':['#f8eeec','#fffafa','#cf968f'],'mu-sky':['#eef2f6','#fbfdff','#86a0ba'],'mu-ochre':['#f8f2e3','#fffbf1','#cf9e45'],'doonday':['#121915','#1f2b24','#84b394'],'2026':['#f4f3ef','#ffffff','#7c3aed'],'':['#f3eed6','#fbf8ea','#6f8a5a']};
   g('skinpick').querySelectorAll('[data-skin]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.skin===cur));
     const p=PAL[b.dataset.skin];if(!p)return;const im=b.querySelector('img'),nm=b.querySelector('span');
     b.innerHTML=`<span class="tpv" style="background:${p[0]}"><span class="tc" style="background:${p[1]}">${im?im.outerHTML:''}</span><i style="background:${p[2]}"></i></span>`+(nm?nm.outerHTML:'');});
