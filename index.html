@@ -180,6 +180,13 @@ box-shadow:inset 0 0 0 3px var(--ink)}
 .catitems{padding:0 0 6px 18px;border-left:4px solid var(--soft);margin-left:14px}
 .arw{color:var(--mute);font-size:12px;margin-left:4px}
 .ltot{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:15px}
+.iohead,.iorow{display:grid;grid-template-columns:1fr 96px 96px;gap:8px;align-items:center;padding:11px 6px}
+.iohead{font-size:12px;color:var(--mute);border-bottom:2px solid var(--line)}
+.iohead span:nth-child(2),.iohead span:nth-child(3){text-align:right}
+.iorow{border-bottom:1px solid var(--line)}
+.iorow .iod{font-weight:600}
+.iorow .num{text-align:right}
+.iosumtot{border-top:2px solid var(--line);border-bottom:0;font-weight:700;margin-top:2px}
 .item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;cursor:pointer;border-bottom:3px dotted var(--soft)}
 .item:hover{background:var(--bg)}
 .item svg{width:30px;height:30px}
@@ -582,6 +589,7 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <button class="btn mitem" data-open="catset"><b>หมวดหมู่</b><span>เพิ่มหมวดของคุณเอง พร้อมเลือกไอคอน</span></button>
   <button class="btn mitem" data-open="summary"><b>สรุป</b><span>รายวัน สัปดาห์ เดือน ปี พร้อมกราฟ</span></button>
   <button class="btn mitem" data-open="list"><b>รายการรายวัน</b><span>ดู แก้ไข หรือลบรายการ</span></button>
+  <button class="btn mitem" data-open="iosum"><b>สรุปรายรับรายจ่าย</b><span>รวมยอดต่อวัน/เดือน/ปี ดูย้อนหลังได้</span></button>
   <button class="btn mitem" data-open="budget"><b>งบรายหมวด</b><span>ตั้งงบและดูเปอร์เซ็นต์ที่ใช้</span></button>
   <button class="btn mitem" data-open="start"><b>เงินตั้งต้น</b><span>ตั้งเงินตั้งต้นของเดือนนี้</span></button>
   <button class="btn mitem" data-open="backup"><b>สำรองข้อมูล</b><span>ดาวน์โหลดรายการทั้งหมดเป็นไฟล์</span></button>
@@ -618,7 +626,6 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <h2>สรุป</h2>
   <div class="sumtabs" id="sumtabs">
     <button class="btn" data-sum="day">รายวัน</button>
-    <button class="btn" data-sum="week">สัปดาห์</button>
     <button class="btn" data-sum="month">เดือน</button>
     <button class="btn" data-sum="year">ปี</button>
   </div>
@@ -631,6 +638,16 @@ if(ic){sw('link[rel=icon]',ic[0]);sw('link[rel=apple-touch-icon]',ic[1]);sw('lin
   <h2>รายการรายวัน</h2>
   <p class="note" style="margin-top:-6px">แตะหมวดเพื่อดูรายการ แล้วแตะรายการเพื่อแก้ราคา โน้ต หรือลบ</p>
   <div id="list"></div>
+</section>
+<section class="px" data-page="iosum">
+  <h2>สรุปรายรับรายจ่าย</h2>
+  <p class="note" style="margin-top:-6px">รวมยอดแต่ละวัน/เดือน/ปี — แค่ วันที่ · รายจ่าย · รายรับ ดูย้อนหลังได้</p>
+  <div class="sumtabs" id="iotabs">
+    <button class="btn on" data-io="day">รายวัน</button>
+    <button class="btn" data-io="month">รายเดือน</button>
+    <button class="btn" data-io="year">รายปี</button>
+  </div>
+  <div id="iosum"></div>
 </section>
 <section class="px" data-page="budget">
   <h2>งบรายหมวด</h2>
@@ -1007,7 +1024,7 @@ function render(){
    $('mtitle').textContent='คงเหลือ'+(other?' '+$('mlabel').textContent:'เดือนนี้')}
   renderSummary();
   renderReceipts();
-  renderList(mt);renderBudgets(mt);renderSalary();
+  renderList(mt);renderBudgets(mt);renderSalary();renderIOSum();
 }
 // รายการรายวัน: แสดงทีละวัน สรุปยอดตามหมวด แตะหมวดเพื่อดู/แก้รายการข้างใน
 let lDay=null,openCat=null;
@@ -1033,6 +1050,29 @@ let sumTab='day',sumDay=null;
 $('sumtabs').onclick=e=>{const b=e.target.closest('[data-sum]');if(!b)return;sumTab=b.dataset.sum;if(b.dataset.sum=='day')sumDay=null;render()};
 $('sumhead').onclick=e=>{const b=e.target.closest('[data-sn]');if(b&&b.dataset.sn){sumDay=b.dataset.sn;render()}};
 const SM_TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+// สรุปรายรับรายจ่าย: รายวัน/เดือน/ปี ดูย้อนหลัง (แค่ วันที่ จ่าย รับ)
+let ioTab='day',ioMonth=null,ioYear=null;
+function ioNav(kind,val){let prev,next,label;
+  if(kind=='month'){const[y,m]=val.split('-').map(Number),pd=new Date(y,m-2,1),nd=new Date(y,m,1);
+    prev=pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0');next=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0');label=SM_TH[m-1]+' '+y;}
+  else{const y=+val;prev=(y-1)+'';next=(y+1)+'';label='ปี '+y;}
+  return `<div class="rnav"><button class="btn" data-ionav="${prev}">&lt; ก่อนหน้า</button><span class="pix">${label}</span><button class="btn" data-ionav="${next}">ถัดไป &gt;</button></div>`;}
+function ioRow(label,O,I){return `<div class="iorow"><span class="iod">${label}</span><span class="num minus">${O?'-'+fmt(O):'—'}</span><span class="num plus">${I?'+'+fmt(I):'—'}</span></div>`;}
+function renderIOSum(){const box=$('iosum');if(!box)return;
+  $('iotabs').querySelectorAll('[data-io]').forEach(b=>b.className='btn'+(b.dataset.io==ioTab?' on':''));
+  const head=`<div class="iohead"><span>${ioTab=='day'?'วันที่':ioTab=='month'?'เดือน':'ปี'}</span><span>รายจ่าย</span><span>รายรับ</span></div>`;
+  let nav='',rows='',tI=0,tO=0,totLabel='';
+  if(ioTab=='day'){const m=ioMonth||iso(new Date()).slice(0,7);nav=ioNav('month',m);
+    const days=[...new Set(tx.filter(x=>x.d.slice(0,7)==m).map(x=>x.d))].sort().reverse();
+    rows=days.map(d=>{const dx=tx.filter(x=>x.d==d),O=dx.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0),I=dx.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0);tO+=O;tI+=I;return ioRow(toDMY(d),O,I)}).join('');totLabel='รวมเดือนนี้';}
+  else if(ioTab=='month'){const y=ioYear||iso(new Date()).slice(0,4);nav=ioNav('year',y);
+    for(let mo=12;mo>=1;mo--){const mk=y+'-'+String(mo).padStart(2,'0'),dx=tx.filter(x=>x.d.slice(0,7)==mk);if(!dx.length)continue;const O=dx.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0),I=dx.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0);tO+=O;tI+=I;rows+=ioRow(SM_TH[mo-1]+' '+y,O,I)}totLabel='รวมปีนี้';}
+  else{const years=[...new Set(tx.map(x=>x.d.slice(0,4)))].sort().reverse();
+    years.forEach(y=>{const dx=tx.filter(x=>x.d.slice(0,4)==y),O=dx.filter(x=>x.t=='ex').reduce((s,x)=>s+x.a,0),I=dx.filter(x=>x.t=='in').reduce((s,x)=>s+x.a,0);tO+=O;tI+=I;rows+=ioRow('ปี '+y,O,I)});totLabel='รวมทั้งหมด';}
+  if(!rows){box.innerHTML=nav+'<p class="empty">ยังไม่มีรายการ</p>';return}
+  box.innerHTML=nav+head+rows+`<div class="iorow iosumtot"><span class="iod">${totLabel}</span><span class="num minus">-${fmt(tO)}</span><span class="num plus">+${fmt(tI)}</span></div>`;}
+$('iotabs').onclick=e=>{const b=e.target.closest('[data-io]');if(!b)return;ioTab=b.dataset.io;ioMonth=null;ioYear=null;renderIOSum()};
+$('iosum').onclick=e=>{const b=e.target.closest('[data-ionav]');if(!b)return;if(ioTab=='day')ioMonth=b.dataset.ionav;else if(ioTab=='month')ioYear=b.dataset.ionav;renderIOSum()};
 function renderSummary(){
   const box=$('sumtabs');if(!box)return;
   box.querySelectorAll('[data-sum]').forEach(b=>b.className='btn'+(b.dataset.sum==sumTab?' on':''));
@@ -1587,7 +1627,7 @@ document.querySelectorAll('.fold').forEach(f=>{const key='pw-fold-'+f.dataset.fo
   try{f.open=(localStorage.getItem(key)??f.dataset.def)=='1'}catch(e){}
   f.addEventListener('toggle',()=>{try{localStorage.setItem(key,f.open?'1':'0')}catch(e){}if(f.open)render()})});
 // เมนูอื่น ๆ: เก็บส่วนที่ใช้ไม่บ่อยไว้หน้าแยก
-const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',alarm:'นาฬิกาปลุก',list:'รายการรายวัน',budget:'งบรายหมวด',start:'เงินตั้งต้น',salary:'เงินเดือน',settings:'แพ็กเกจและการตั้งค่า'};
+const MORE_T={catset:'หมวดหมู่',backup:'สำรองข้อมูล',layout:'จัดหน้าแรก',summary:'สรุป',rcpt:'ใบเสร็จรายวัน',alarm:'นาฬิกาปลุก',list:'รายการรายวัน',iosum:'สรุปรายรับรายจ่าย',budget:'งบรายหมวด',start:'เงินตั้งต้น',salary:'เงินเดือน',settings:'แพ็กเกจและการตั้งค่า'};
 let morePage=null;
 function openMore(page){
   if(page=='catset'){catDel=null;setTimeout(renderCatSet)}
@@ -1733,7 +1773,7 @@ $('licbuy').onclick=()=>upsell('pro');
 }
 
 // อัปเดตอัตโนมัติ: ถ้าบนเว็บมีเวอร์ชันใหม่กว่าที่เปิดอยู่ ให้โหลดใหม่เอง (กันแอปบน iPhone ค้างเวอร์ชันเก่า)
-const BUILD='b1797499387';
+const BUILD='b1798527201';
 function checkUpdate(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
   const m=t.match(/const BUILD='(b\d+)'/);if(!m||m[1]==BUILD)return;
   try{if(sessionStorage.getItem('pw-upd')==m[1])return;sessionStorage.setItem('pw-upd',m[1])}catch(e){}
